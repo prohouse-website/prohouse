@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-labelledby="t d">
+<title id="t">Two rail approaches to Wolli Creek Regional Park</title>
+<desc id="d">Bardwell Park Station leads via Fauna Street to Girrahween picnic area. Turrella Station leads via a footbridge to Turrella Reserve. Schematic, not to scale.</desc>
+<rect width="640" height="480" rx="18" fill="#ecf1dc"/>
+<path d="M355 0 Q240 115 368 190 T342 357 T398 480" fill="none" stroke="#c5dfdf" stroke-width="22"/>
+<g font-family="system-ui,sans-serif" fill="#203d38">
+<text x="32" y="51" font-size="32" font-weight="700">Two ways into the park</text>
+<text x="32" y="83" font-size="21">Rail to trail · choose one entrance</text>
+<g fill="#fffdf4"><rect x="24" y="113" width="286" height="277" rx="14"/><rect x="330" y="113" width="286" height="277" rx="14"/></g>
+<g stroke="#608367" stroke-width="4" stroke-dasharray="5 7"><path d="M51 160v180"/><path d="M357 160v180"/></g>
+<g fill="#244c46"><circle cx="51" cy="155" r="9"/><circle cx="357" cy="155" r="9"/><circle cx="51" cy="335" r="9"/><circle cx="357" cy="335" r="9"/></g>
+<g font-size="23" font-weight="650"><text x="71" y="163">Bardwell Park</text><text x="377" y="163">Turrella</text><text x="71" y="343">Girrahween</text><text x="377" y="343">Turrella Reserve</text></g>
+<g font-size="21"><text x="71" y="190">station</text><text x="377" y="190">station</text><text x="71" y="251">via Fauna Street</text><text x="377" y="251">via footbridge</text><text x="71" y="371">picnic area</text></g>
+<text x="32" y="442" font-size="20">ProHouse route illustration · not to scale</text></g></svg>

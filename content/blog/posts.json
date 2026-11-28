@@ -1,5 +1,45 @@
 [
   {
+    "slug": "wolli-creek-bushwalk-by-train",
+    "title": "Which station is best for the Wolli Creek bushwalk?",
+    "category": "Sydney stay guides",
+    "published": "2026-11-29",
+    "description": "Choose Bardwell Park for a picnic start or Turrella for the reserve entrance. Plan your train, track time and return for a Sydney bushwalk.",
+    "intro": "Choose Bardwell Park Station if you want to start with a picnic at Girrahween, or Turrella Station if you want to join the track at Turrella Reserve. If you are staying beside Wolli Creek Station, use it as your train departure point. Searching for the park entrance by the suburb name alone can send you to the wrong starting point.",
+    "sections": [
+      {
+        "heading": "Which entrance suits your outing?",
+        "html": "<img src=\"/blog/wolli-creek-bushwalk-by-train/park-access.svg\" alt=\"Two ways in: Bardwell Park Station via Fauna Street to Girrahween picnic area, or Turrella Station via the footbridge to Turrella Reserve.\" width=\"640\" height=\"480\" style=\"max-width:100%;height:auto\"><p><strong>For a picnic first:</strong> from Bardwell Park, head north on Hartill-Law Avenue, turn right into Fauna Street and look for the park path at the end. Girrahween gives you a place to stop under the trees before deciding how far to walk.</p><p><strong>For a reserve start:</strong> approach Turrella Reserve from the Turrella side via the footbridge by the railway. Open the National Parks visitor map before leaving the station so you can pick up the walking track inside the reserve.</p>"
+      },
+      {
+        "heading": "How much walking should you allow for?",
+        "html": "<p>NSW National Parks lists the Wolli Creek walking track as 2 km one way and suggests 20–30 minutes on the track. That estimate excludes the train, the streets between the station and park, picnic stops and your return. Turrella Reserve is an access point partway along the walk, so the full-track figure also differs from a station-to-station distance.</p><p>For a short outing, start at the picnic area, set a turnaround time and retrace your steps. If you want to finish at a different station, save both station approaches before you start and plan the return service separately.</p>"
+      },
+      {
+        "heading": "Would it work with a suitcase or pram?",
+        "html": "<p>The track is Grade 3. Parts are rocky and narrow, with short steep sections and steps, including rock steps near Jackson Place. A wheeled suitcase or pram would make those sections difficult. For a picnic-only outing, check access to the picnic area separately before choosing an entrance.</p><p>Check <a href=\"https://www.nationalparks.nsw.gov.au/visit-a-park/parks/wolli-creek-regional-park/local-alerts\">current park alerts</a> and use the <a href=\"https://transportnsw.info/trip\">Transport for NSW Trip Planner</a> for your travel date. If you are also planning meals around your train journey, the <a href=\"/blog/wolli-creek-stay-groceries-food-transport/\">Wolli Creek local guide</a> lists grocery stops near the station.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "NSW National Parks — track distance, grade and suggested time",
+        "url": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/wolli-creek-walking-track"
+      },
+      {
+        "label": "NSW National Parks — access directions, track map and obstacles",
+        "url": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/wolli-creek-walking-track/visitor-info"
+      },
+      {
+        "label": "NSW National Parks — Girrahween picnic area",
+        "url": "https://www.nationalparks.nsw.gov.au/things-to-do/picnic-areas/girrahween-picnic-area"
+      }
+    ],
+    "cta": {
+      "label": "Explore Wolli Creek stays",
+      "url": "/stays/"
+    }
+  },
+  {
     "slug": "wolli-creek-private-room-ensuite-bathroom",
     "title": "Which Wolli Creek private rooms have an ensuite bathroom?",
     "category": "Sydney stay guides",
