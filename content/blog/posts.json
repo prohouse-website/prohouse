@@ -1,5 +1,41 @@
 [
   {
+    "slug": "private-room-photo-shot-list",
+    "title": "Which photos should I take for a private-room listing?",
+    "category": "Property owner guides",
+    "published": "2026-11-30",
+    "description": "A practical shot list for owners photographing a private room: show the bedroom, how guests reach the bathroom and which spaces they share.",
+    "intro": "Start with the bedroom a guest will book. Follow it with a photograph that explains how they reach their bathroom, then show the kitchen or living area they can use. That sequence answers three questions a beautiful wide shot can leave open: where will I sleep, where will I get ready, and who else uses this space?",
+    "sections": [
+      {
+        "heading": "Start at the bedroom door",
+        "html": "<img src=\"/blog/private-room-photo-shot-list/shot-list.svg\" alt=\"Illustrated shot list: photograph the bedroom, the bathroom doorway and the shared kitchen.\" width=\"600\" height=\"280\" style=\"max-width:100%;height:auto\"><p>Stand just inside the doorway and frame the bed with enough of the surrounding floor to show how someone gets around it. Then take one view from the opposite side if it reveals something useful, such as where a suitcase can open. A second close-up of the pillows answers neither question.</p><p>If several rooms share an apartment, keep a separate photo folder for each bookable room. Before selecting the cover, match a fixed feature in the image, such as the window or wardrobe, to the room you are uploading. A guest booking Room 1 should see Room 1 even when Room 2 has similar furnishings.</p>"
+      },
+      {
+        "heading": "Show how the guest reaches the bathroom",
+        "html": "<p>A photograph of a basin can show its condition. It cannot show which door the guest uses. For an ensuite, photograph across the bedroom threshold into the bathroom. If a guest crosses a shared hallway to reach a bathroom reserved for them, show that route separately, then photograph the bathroom itself. Keep other guests, keys and access codes out of the frame.</p><p>Write the caption after checking the layout in person. For example, “Bathroom for this room only, reached via the shared hall” works when both facts are true. Airbnb distinguishes private attached, dedicated and shared bathrooms. For a local example of why the distinction matters, compare the published descriptions for <a href=\"/stays/room-1/\">Wolli Creek Room 1</a> and <a href=\"/stays/room-2/\">Room 2</a>.</p>"
+      },
+      {
+        "heading": "Caption the shared spaces and check the mobile gallery",
+        "html": "<p>Use one kitchen photograph that shows the cooking space a guest may use. A caption such as “Kitchen shared with guests in the other two bedrooms” is more informative than “Modern kitchen”, provided that is the actual arrangement. Leave out spaces the guest cannot use.</p><p>Open the public listing on a phone after upload. Check which image becomes the cover, whether the thumbnail crop cuts off the bathroom doorway, and whether the shared-space caption appears with the right image. Ask someone unfamiliar with the apartment to identify the booked bedroom and describe the route to the bathroom using only the gallery. Their first wrong turn tells you which photograph or caption to replace.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Airbnb Help Centre — bathroom types for room listings",
+        "url": "https://www.airbnb.com/help/article/3424"
+      },
+      {
+        "label": "Airbnb Help Centre — setting up a photo tour",
+        "url": "https://www.airbnb.com/help/article/477"
+      }
+    ],
+    "cta": {
+      "label": "Discuss your property with ProHouse",
+      "url": "/owners/"
+    }
+  },
+  {
     "slug": "wolli-creek-bushwalk-by-train",
     "title": "Which station is best for the Wolli Creek bushwalk?",
     "category": "Sydney stay guides",
