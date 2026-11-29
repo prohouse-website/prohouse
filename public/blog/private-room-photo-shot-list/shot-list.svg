@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 280" width="600" height="280" role="img" aria-labelledby="title desc">
+<title id="title">Three photographs for a private-room listing</title><desc id="desc">Illustrated shot list showing a bed, a bathroom doorway, and a shared kitchen. These are examples, not property photographs.</desc>
+<rect width="600" height="280" rx="14" fill="#f6f2e6"/><g font-family="system-ui,sans-serif" fill="#23382f"><text x="24" y="40" font-size="26" font-weight="700">A private-room shot list</text>
+<g fill="#e1e7d9"><rect x="20" y="62" width="176" height="126" rx="9"/><rect x="212" y="62" width="176" height="126" rx="9"/><rect x="404" y="62" width="176" height="126" rx="9"/></g>
+<g stroke="#344e42" stroke-width="4" stroke-linejoin="round" fill="#faf7ed"><path d="M47 161v-57h33q15 0 15 22h69v35m-117-13h117v-19H47z"/><rect x="52" y="112" width="34" height="13" rx="5"/><path d="M266 166V83h61v83m-53 0V92l40 8v66z"/><circle cx="304" cy="132" r="2"/><path d="M430 126h121v34H430zm17-1v-14a8 8 0 0 1 16 0v4m-1 12v32m42-32v32"/><path d="M516 118h23l-3 8h-17z"/></g>
+<g text-anchor="middle" font-size="21" font-weight="650"><text x="108" y="217">Bedroom</text><text x="300" y="217">Doorway</text><text x="492" y="217">Shared kitchen</text></g>
+<text x="24" y="258" font-size="17">Illustrated examples · ProHouse</text></g></svg>
