@@ -1,5 +1,45 @@
 [
   {
+    "slug": "short-stay-adr-dynamic-pricing-owner-returns",
+    "title": "Can a higher nightly rate earn your short stay less?",
+    "category": "Investor’s Corner",
+    "published": "2026-12-01",
+    "description": "Compare two Sydney short-stay pricing scenarios using ADR, occupancy and RevPAR, then work out how turnover costs change what an owner keeps.",
+    "intro": "Imagine your Wolli Creek apartment averages $200 a night in one month and $180 the next. Which month would you want to repeat? Before you choose, look at how many nights sold, how often the cleaner visited and how much income was left. Here is how to read those numbers like a hotel operator.",
+    "sections": [
+      {
+        "heading": "What do ADR, occupancy and RevPAR tell an owner?",
+        "html": "<p><strong>Average daily rate (ADR)</strong> is accommodation revenue divided by nights sold. Use the accommodation charge alone and keep separately billed cleaning fees out of the calculation. <strong>Occupancy</strong> is nights sold divided by nights available. <strong>Revenue per available room (RevPAR)</strong> spreads accommodation revenue across every night you offered, including the empty ones.</p><p>Consider one apartment offered for all 30 nights. These figures are hypothetical Australian dollars.</p><ul><li><strong>Month A</strong> sells 18 nights at $200 ADR. Occupancy is 60%, accommodation revenue is $3,600 and RevPAR is $120.</li><li><strong>Month B</strong> sells 22 nights at $180 ADR. Occupancy is about 73%, accommodation revenue is $3,960 and RevPAR is $132.</li></ul><p>Month B brings in $360 more. To see whether you kept that gain, open the expense statement.</p>"
+      },
+      {
+        "heading": "How much of the extra $360 did you keep?",
+        "html": "<p>Suppose Month B required four more changeovers. If you absorbed $70 per changeover after any guest cleaning fee, the extra cleaning cost was $280. That leaves $80 of the gain before extra channel fees, utilities or wear. At $90 per extra changeover, cleaning alone would use the full $360.</p><p>For a property-level return on investment (ROI), one useful comparison is annual operating profit divided by the total capital invested, including fit-out costs. Use the same costs and period for each option. If you want the return on your own cash after borrowing, use cash flow after debt payments and your own cash invested. A month of ADR figures alone cannot answer either question.</p>"
+      },
+      {
+        "heading": "When should you change the nightly price?",
+        "html": "<p>Dynamic pricing means adjusting the nightly rate as demand changes. Revenue management also considers which bookings to accept. Picture a Tuesday sitting empty between two Wolli Creek stays. A lower rate might attract an airport traveller, but a one-night gap still has to cover another clean. Check the expected payout against that extra cost before opening it.</p><p>For an open Friday and Saturday several weeks away, look at how quickly comparable dates are booking before discounting. A two-night minimum could save a changeover. It could also leave both nights empty. Revisit the decision as arrival approaches.</p>"
+      },
+      {
+        "heading": "What can you hand over to a short-stay manager?",
+        "html": "<p>ProHouse uses PriceLabs to help adjust rates, a property management system to coordinate booking calendars and automation for routine guest messages. For an owner, peace of mind comes from knowing who handles a late arrival or a calendar change while you are at work.</p><p>When you speak with a manager, bring a recent payout statement and ask them to walk through one booking from guest price to owner proceeds. Agree on who can approve extra spending and which decisions should come back to you. To discuss how that would work for your Sydney property, <a href=\"/owners/#owner-enquiry\">tell ProHouse about your home</a>.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "STR reporting guidelines for hotel revenue metrics",
+        "url": "https://str.com/sites/default/files/pl_data_reporting_guidelines.pdf"
+      },
+      {
+        "label": "ProHouse short-stay management services for owners",
+        "url": "/owners/"
+      }
+    ],
+    "cta": {
+      "label": "Discuss my property",
+      "url": "/owners/#owner-enquiry"
+    }
+  },
+  {
     "slug": "circular-quay-opera-house-walk",
     "title": "How do you walk from Circular Quay to the Sydney Opera House?",
     "category": "Sydney stay guides",

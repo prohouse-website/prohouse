@@ -23,6 +23,8 @@ Use a separate branch and pull request. Inspect the exact-head diff, run source 
 
 This authorisation covers article content, generated blog pages, the RSS feed and their sitemap entries. The initial launch also adds a footer link to the guides on public marketing pages. Unrelated website changes still use the existing approval workflow. Never merge another person's unrelated PR or a rejected PR as part of blog work.
 
+From 1 December 2026, also publish one distinct daily article in the “Investor’s Corner” category. This additional series has its own hub at /blog/investors-corner/ and is counted separately from the general editorial mix. Prepend new entries so the latest guide appears first.
+
 ## Editorial boundaries
 
 - Write for an actual guest or property-owner question. Use search data where available, but do not turn isolated low-volume queries into confident demand claims.
