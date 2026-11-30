@@ -1,5 +1,45 @@
 [
   {
+    "slug": "circular-quay-opera-house-walk",
+    "title": "How do you walk from Circular Quay to the Sydney Opera House?",
+    "category": "Sydney stay guides",
+    "published": "2026-12-01",
+    "description": "Follow the harbour from Circular Quay to the Opera House forecourt, find the right entrance for a tour, or extend your walk into the Royal Botanic Garden.",
+    "intro": "From Circular Quay Station, head towards the ferry wharves and turn right as you face the water. Follow the eastern side of the quay, keeping the harbour on your left, to reach the Sydney Opera House. The Opera House suggests 7–10 minutes for the walk from Circular Quay. Allow extra time for photos, finding your entrance or walking with children.",
+    "sections": [
+      {
+        "heading": "Which side of the ferry wharves should I follow?",
+        "html": "<figure style=\"margin:0\"><img src=\"/blog/circular-quay-opera-house-walk/opera-house.webp\" width=\"800\" height=\"485\" style=\"width:100%;max-width:800px;height:auto\" alt=\"The Sydney Opera House seen across the harbour from Circular Quay.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_from_Circular_Quay.jpg\">Sydney Opera House from Circular Quay</a>, photographed by NotTarts in 2012. Resized and converted to WebP under <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>.</figcaption></figure><p>The ferry wharves are a handy place to get your bearings after the train. Face out across Sydney Cove and take the waterfront promenade to your right, towards East Circular Quay. You can walk the whole way from here. If your map is taking you towards The Rocks, turn back towards the wharves and pick up the opposite side of the cove.</p>"
+      },
+      {
+        "heading": "Where should I finish for a photo, tour or performance?",
+        "html": "<p>For a harbour outing, make the forecourt your turnaround point. On the way back, stop along the promenade and look back across the water for a wider view of the sails. For a guided tour, check the meeting point on your confirmation. The Opera House precinct map places the Welcome Centre and tour meeting point on the Lower Concourse, so climbing the Monumental Steps can take you past where you want to be.</p><p>For a performance, use the venue and door on your ticket. If stairs are difficult, consult the <a href=\"https://www.sydneyoperahouse.com/visit/accessibility/mobility\">Opera House mobility guide</a> when choosing your approach. Add time for the route inside and any entry checks.</p>"
+      },
+      {
+        "heading": "Can I add the Botanic Garden and still get back by train?",
+        "html": "<p>The Royal Botanic Garden sits beside the Opera House. For a short visit, choose a garden gate on the visitor map, walk a section of the waterfront and retrace your route to Circular Quay. For a longer one-way outing, choose your exit first. The garden lists St James, Martin Place and Circular Quay as nearby stations. Pick the one that suits your exit and check gate times before setting off.</p><p>If you are starting in Wolli Creek, enter Circular Quay as the destination in the <a href=\"https://transportnsw.info/trip\">Transport for NSW Trip Planner</a>. Plan your return from the station where you expect to finish. Our <a href=\"/blog/wolli-creek-to-sydney-cbd-train-stay/\">Wolli Creek to Sydney CBD train guide</a> covers the rail leg. The waterfront walking estimate begins at the quay.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Sydney Opera House — Forecourt and walking time",
+        "url": "https://www.sydneyoperahouse.com/visit/our-venues/forecourt"
+      },
+      {
+        "label": "Sydney Opera House — precinct map and tour meeting point",
+        "url": "https://www.sydneyoperahouse.com/sites/default/files/collaborodam_assets/SOH-Precinct-Map-JUL-2023.pdf"
+      },
+      {
+        "label": "Botanic Gardens of Sydney — garden entrances, map and nearby stations",
+        "url": "https://www.botanicgardens.org.au/royal-botanic-garden-sydney/plan-your-visit/getting-here"
+      }
+    ],
+    "cta": {
+      "label": "Explore Wolli Creek stays",
+      "url": "/stays/"
+    }
+  },
+  {
     "slug": "private-room-photo-shot-list",
     "title": "Which photos should I take for a private-room listing?",
     "category": "Property owner guides",
