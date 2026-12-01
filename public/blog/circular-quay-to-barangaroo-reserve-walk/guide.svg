@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title desc">
+  <title id="title">Circular Quay to Barangaroo Reserve harbour walk</title>
+  <desc id="desc">A schematic illustration showing the waterfront sequence from Circular Quay through The Rocks, Campbell's Cove and Walsh Bay to Barangaroo Reserve.</desc>
+  <rect width="800" height="520" rx="30" fill="#f5f1e8"/>
+  <path d="M0 316 C106 268 158 349 250 301 C335 257 403 322 490 282 C586 239 674 270 800 218 L800 520 L0 520 Z" fill="#9bd9e8"/>
+  <path d="M70 245 C163 204 242 257 318 221 C400 182 467 225 544 189 C624 151 687 176 746 143" fill="none" stroke="#173c48" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 24"/>
+  <g fill="#173c48" font-family="Arial, sans-serif">
+    <text x="52" y="73" font-size="22" font-weight="700" letter-spacing="2">SYDNEY HARBOUR WALK</text>
+    <text x="52" y="112" font-size="39" font-weight="800">Circular Quay → Barangaroo</text>
+    <text x="52" y="143" font-size="18">Follow the western foreshore; check a live map before setting out.</text>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <g transform="translate(70 245)">
+      <circle r="22" fill="#e6ff67" stroke="#173c48" stroke-width="5"/>
+      <text y="59" font-size="18" font-weight="700" fill="#173c48">Circular Quay</text>
+    </g>
+    <g transform="translate(254 299)">
+      <circle r="18" fill="#fff" stroke="#173c48" stroke-width="5"/>
+      <text y="53" font-size="17" font-weight="700" fill="#173c48">The Rocks</text>
+      <text y="75" font-size="15" fill="#173c48">Campbell’s Cove</text>
+    </g>
+    <g transform="translate(487 282)">
+      <circle r="18" fill="#fff" stroke="#173c48" stroke-width="5"/>
+      <text y="53" font-size="17" font-weight="700" fill="#173c48">Walsh Bay</text>
+      <text y="75" font-size="15" fill="#173c48">under the bridge</text>
+    </g>
+    <g transform="translate(746 143)">
+      <circle r="24" fill="#e6ff67" stroke="#173c48" stroke-width="5"/>
+      <text x="-40" y="58" font-size="18" font-weight="700" fill="#173c48">Barangaroo Reserve</text>
+      <text x="-40" y="80" font-size="15" fill="#173c48">enter at Towns Place</text>
+    </g>
+  </g>
+  <path d="M391 248 C408 204 438 177 468 164" fill="none" stroke="#173c48" stroke-width="5"/>
+  <path d="M453 165 L470 161 L464 178" fill="none" stroke="#173c48" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="333" y="196" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#173c48">walk west</text>
+  <rect x="52" y="446" width="696" height="42" rx="21" fill="#173c48"/>
+  <text x="400" y="473" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="1" fill="#fff">ORIGINAL ROUTE ILLUSTRATION · SCHEMATIC · NOT TO SCALE</text>
+</svg>
