@@ -4,38 +4,34 @@
     "title": "How do you walk from Circular Quay to Barangaroo Reserve?",
     "category": "Sydney stay guides",
     "published": "2026-12-02",
-    "description": "Follow Sydney Harbour from Circular Quay through The Rocks and Walsh Bay to Barangaroo Reserve, with a more direct Wynyard option.",
-    "intro": "From Circular Quay, follow the western side of Sydney Cove through The Rocks, pass Campbell’s Cove and continue beneath the Sydney Harbour Bridge through Walsh Bay. Enter Barangaroo Reserve from Towns Place. Barangaroo’s official visitor guide describes this as the more scenic approach. If your priority is the most direct station approach rather than a harbour walk, start at Wynyard instead.",
+    "description": "Walk under Sydney Harbour Bridge, frame the Opera House from Campbell’s Cove and finish on Barangaroo’s sandstone waterfront. Follow the illustrated route.",
+    "intro": "At the Circular Quay ferry wharves, face the water and turn left. The Opera House stays across the cove as you follow the shoreline past the old wharves, underneath the Harbour Bridge and around to Barangaroo Reserve. Pick two stops along the way: Campbell’s Cove for the sails across the water, then the sandstone edge at Barangaroo for the harbour itself.",
     "sections": [
       {
-        "heading": "Which way do I turn at Circular Quay?",
-        "html": "<p>Leave the station towards the ferry wharves. With the water in front of you, turn left towards The Rocks and the Overseas Passenger Terminal. Keep following the public waterfront past Campbell’s Cove. The route continues below the Sydney Harbour Bridge, through Walsh Bay, and into Barangaroo Reserve from Towns Place.</p><p>The illustration is a simple sequence, not a navigation map or a scale drawing. Open the <a href=\"https://www.barangaroo.com/getting-here/getting-to-barangaroo-reserve\">official Barangaroo directions</a> or your preferred map before you set out, particularly if works or events change access along the foreshore.</p>"
+        "heading": "Where can you fit the sails and the wharves into one photo?",
+        "html": "<p>At Campbell’s Cove, stop and turn back towards the mouth of Sydney Cove. Try a wide shot with the wharf edge in the foreground and the Opera House sails across the water. Then put the camera away for the turn beneath the Harbour Bridge: from here the waterfront leads through Walsh Bay to Towns Place, the northern entrance to the reserve.</p><details><summary>Open the illustrated walking route</summary><img width=\"800\" height=\"520\" style=\"width:100%;height:auto\" src=\"/blog/circular-quay-to-barangaroo-reserve-walk/guide.svg\" alt=\"Circular Quay, The Rocks and Campbell’s Cove, Walsh Bay, then Barangaroo Reserve at Towns Place.\"></details>"
       },
       {
-        "heading": "Is Circular Quay or Wynyard better for Barangaroo Reserve?",
-        "html": "<p>Choose <strong>Circular Quay</strong> when the harbour approach is part of the outing. Choose <strong>Wynyard</strong> when you want a more direct approach through the Barangaroo precinct. Barangaroo’s accessibility guide places both stations about 1.1 kilometres from the reserve, but the routes feel different and the total time depends on your pace, crossings and stops.</p><p>For a step-free approach, check the current accessibility information before travelling. The reserve guide identifies Wulugul Walk at the northern end as the step-free route to Waranara Terrace and Stargazer Lawn. Lifts and transport access can change, so confirm your route in the <a href=\"https://transportnsw.info/trip\">Transport for NSW Trip Planner</a>.</p>"
+        "heading": "What’s underneath that green headland?",
+        "html": "<p>The photograph above shows the skyline behind what looks like a solid green hill. The surprise is down at Nawi Cove. Beneath the eastern end of the reserve, The Cutaway opens into a cultural venue carved out of sandstone. Above it, Wulugul Walk traces the line of the 1836 foreshore. Follow the water around the point and look for the sandstone blocks where you can sit.</p><p><a href=\"https://www.barangaroo.com/past-present-future/barangaroo-reserve/the-cutaway-project\">Watch Barangaroo’s film about The Cutaway</a> for a look beneath the park. If you visit in person, check the venue’s opening arrangements for your day.</p><p>Headland photograph by <a href=\"https://commons.wikimedia.org/wiki/File:Barangaroo_Reserve.jpg\">Mary and Andrew</a>, July 2017. Resized and converted to WebP under <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>.</p>"
       },
       {
-        "heading": "What can I see without turning it into a long itinerary?",
-        "html": "<p>Make Barangaroo Reserve the destination rather than trying to cover every harbour attraction at once. Walk a section of the foreshore, use the lawns or harbour edge for a break, then decide whether to return to Wynyard or retrace the waterfront to Circular Quay. The official reserve page describes the park as a recreated headland with native planting and harbour views.</p><p>For more context along the western harbour, the City of Sydney’s <a href=\"https://www.cityofsydney.nsw.gov.au/history-walks/yananurala\">Yananurala harbour walk</a> shares Aboriginal perspectives and place names along a longer route. Read it as a separate interpretive guide rather than assuming one short visit covers the full walk.</p><p>If you are travelling from Wolli Creek, plan the train leg to Circular Quay or Wynyard separately. Our <a href=\"/blog/wolli-creek-to-sydney-cbd-train-stay/\">Wolli Creek to Sydney CBD guide</a> explains the distinction between the train journey and the time needed to reach your final destination on foot.</p>"
+        "heading": "Where can you finish without walking all the way back?",
+        "html": "<p>For the shortest exit from The Cutaway, head to Barangaroo Metro at the Nawi Cove end. For another stretch beside the water, continue south along Wulugul Walk to Barangaroo Wharf and check the next ferry. Wynyard is an alternative if a train suits your return journey.</p><p>Travelling back to Wolli Creek? Enter the station or wharf where you actually finish in the <a href=\"https://transportnsw.info/trip\">Transport for NSW Trip Planner</a>. Our <a href=\"/blog/wolli-creek-to-sydney-cbd-train-stay/\">Wolli Creek train guide</a> explains the city connections.</p>"
       }
     ],
     "sources": [
       {
-        "label": "Barangaroo — getting to Barangaroo Reserve",
-        "url": "https://www.barangaroo.com/getting-here/getting-to-barangaroo-reserve"
+        "label": "Barangaroo Reserve visitor guide and transport options",
+        "url": "https://www.barangaroo.com/precincts/barangaroo-reserve"
       },
       {
-        "label": "Barangaroo — accessibility at Barangaroo Reserve",
-        "url": "https://www.barangaroo.com/visit-barangaroo/accessibility"
+        "label": "Barangaroo walking directions and access updates",
+        "url": "https://www.barangaroo.com/getting-here/related-pages/getting-to-barangaroo-reserve"
       },
       {
-        "label": "NSW Government — Barangaroo Reserve",
-        "url": "https://www.nsw.gov.au/visiting-and-exploring-nsw/locations-and-attractions/barangaroo-reserve"
-      },
-      {
-        "label": "City of Sydney — Yananurala harbour walk",
-        "url": "https://www.cityofsydney.nsw.gov.au/history-walks/yananurala"
+        "label": "Foreshore paths and accessible seating",
+        "url": "https://www.barangaroo.com/getting-here/related-pages/accessibility"
       }
     ],
     "cta": {
@@ -43,8 +39,8 @@
       "url": "/stays/"
     },
     "image": {
-      "src": "/blog/circular-quay-to-barangaroo-reserve-walk/guide.svg",
-      "alt": "Illustrated harbour route from Circular Quay through The Rocks, Campbell's Cove and Walsh Bay to Barangaroo Reserve, labelled schematic and not to scale."
+      "src": "/blog/circular-quay-to-barangaroo-reserve-walk/foreshore.webp",
+      "alt": "Barangaroo’s green headland seen across blue harbour water, with Sydney towers rising behind it."
     }
   },
   {
