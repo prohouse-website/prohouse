@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Revenue management changes rules as dates approach</title>
+  <desc id="desc">Three calendar stages show far-ahead protection, gap rules and last-minute flexibility.</desc>
+  <rect width="800" height="420" rx="28" fill="#dff37d"/>
+  <text x="42" y="54" fill="#172722" font-family="Arial,sans-serif" font-size="18" letter-spacing="2">RATE + STAY RULES + TIMING</text>
+  <text x="42" y="96" fill="#172722" font-family="Arial,sans-serif" font-size="30" font-weight="700">Protect first. Adapt as arrival gets closer.</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="134" width="220" height="226" rx="18" fill="#fffdf5"/>
+    <text x="66" y="173" fill="#172722" font-size="17">FAR AHEAD</text><text x="66" y="218" fill="#172722" font-size="25" font-weight="700">Protect strong dates</text><text x="66" y="253" fill="#526159" font-size="17">Longer minimum stay</text><text x="66" y="282" fill="#526159" font-size="17">Hold rate discipline</text>
+    <rect x="290" y="134" width="220" height="226" rx="18" fill="#fffdf5"/>
+    <text x="314" y="173" fill="#172722" font-size="17">BETWEEN BOOKINGS</text><text x="314" y="218" fill="#172722" font-size="25" font-weight="700">Shape the gap</text><text x="314" y="253" fill="#526159" font-size="17">Match the stay length</text><text x="314" y="282" fill="#526159" font-size="17">Avoid stranded nights</text>
+    <rect x="538" y="134" width="220" height="226" rx="18" fill="#172722"/>
+    <text x="562" y="173" fill="#e3fa85" font-size="17">LAST MINUTE</text><text x="562" y="218" fill="#fffdf5" font-size="25" font-weight="700">Open carefully</text><text x="562" y="253" fill="#d8ded8" font-size="17">Relax the minimum</text><text x="562" y="282" fill="#d8ded8" font-size="17">Check net contribution</text>
+    <text x="400" y="398" text-anchor="middle" fill="#172722" font-size="18">A pricing tool recommends. The operating context decides.</text>
+  </g>
+</svg>

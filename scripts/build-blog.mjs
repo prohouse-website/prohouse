@@ -24,6 +24,16 @@ for (const post of posts) {
   assert(['Sydney stay guides', 'Property owner guides', investorCategory].includes(post.category));
   assert(/^\d{4}-\d{2}-\d{2}$/.test(post.published));
   assert(post.sections.length >= 3 && post.sources.length > 0 && post.description);
+  if (post.sectionImages) {
+    post.sections.forEach((section, index) => {
+      const images = [...section.html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"[^>]*\balt="([^"]+)"/gi)];
+      assert(images.length > 0, `Missing section image: ${post.slug} section ${index + 1}`);
+      for (const [, src, alt] of images) {
+        assert(alt.trim(), `Missing section image alt text: ${post.slug} section ${index + 1}`);
+        if (src.startsWith('/')) assert(existsSync('public' + src), `Missing section image file: ${src}`);
+      }
+    });
+  }
   const path = `/blog/${post.slug}/`, url = base + path;
   const categoryAnchor = post.category === 'Sydney stay guides' ? 'sydney-stays' : 'property-owners';
   const investor = post.category === investorCategory;

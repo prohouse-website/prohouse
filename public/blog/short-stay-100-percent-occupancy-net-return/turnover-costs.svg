@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Turnovers change the owner result</title>
+  <desc id="desc">A hypothetical comparison of six and ten changeovers at 80 dollars each.</desc>
+  <rect width="800" height="420" rx="28" fill="#f0c7d3"/>
+  <text x="42" y="54" fill="#172722" font-family="Arial,sans-serif" font-size="18" letter-spacing="2">COUNT THE WORK BETWEEN STAYS</text>
+  <text x="42" y="96" fill="#172722" font-family="Arial,sans-serif" font-size="30" font-weight="700">More bookings can mean more turnovers</text>
+  <path d="M70 149h660" stroke="#172722" stroke-width="3"/>
+  <g fill="#172722" font-family="Arial,sans-serif">
+    <text x="70" y="188" font-size="19">STRATEGY A</text><text x="730" y="188" text-anchor="end" font-size="19">6 stays × $80 = $480</text>
+    <text x="70" y="240" font-size="19">STRATEGY B</text><text x="730" y="240" text-anchor="end" font-size="19">10 stays × $80 = $800</text>
+  </g>
+  <g fill="#172722"><circle cx="95" cy="290" r="14"/><circle cx="135" cy="290" r="14"/><circle cx="175" cy="290" r="14"/><circle cx="215" cy="290" r="14"/><circle cx="255" cy="290" r="14"/><circle cx="295" cy="290" r="14"/></g>
+  <g fill="#b43c5a"><circle cx="430" cy="290" r="14"/><circle cx="470" cy="290" r="14"/><circle cx="510" cy="290" r="14"/><circle cx="550" cy="290" r="14"/><circle cx="590" cy="290" r="14"/><circle cx="630" cy="290" r="14"/><circle cx="670" cy="290" r="14"/><circle cx="710" cy="290" r="14"/><circle cx="430" cy="330" r="14"/><circle cx="470" cy="330" r="14"/></g>
+  <rect x="42" y="363" width="716" height="37" rx="18" fill="#fffdf5"/>
+  <text x="400" y="389" text-anchor="middle" fill="#172722" font-family="Arial,sans-serif" font-size="18">$365 difference after hypothetical turnover costs, before other expenses</text>
+</svg>

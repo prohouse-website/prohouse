@@ -1,5 +1,50 @@
 [
   {
+    "slug": "short-stay-100-percent-occupancy-net-return",
+    "title": "Is 100% occupancy costing your short stay money?",
+    "category": "Investor’s Corner",
+    "published": "2026-12-02",
+    "description": "See why a full short-stay calendar can produce less owner income once ADR, changeovers and weak one-night gaps are counted.",
+    "intro": "A full calendar looks reassuring, but occupancy measures nights sold rather than profit kept. A revenue manager asks a harder question: did the last booking add enough revenue to justify its discount, channel cost and changeover? This worked example shows why 90% occupancy can beat 100%, then sets out the owner report that keeps those decisions visible.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Can 90% occupancy earn more room revenue than 100%?",
+        "html": "<figure><img src=\"/blog/short-stay-100-percent-occupancy-net-return/occupancy-vs-revenue.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Hypothetical comparison: 27 nights at 185 dollars earns 4,995 dollars, while 30 nights at 165 dollars earns 4,950 dollars.\"><figcaption>Hypothetical 30-night month. Revenue figures exclude cleaning charges and other costs.</figcaption></figure><p><strong>Occupancy</strong> is nights sold divided by nights available. It tells you how full the calendar was. <strong>Average daily rate (ADR)</strong> is room revenue divided by nights sold. <strong>Revenue per available room (RevPAR)</strong> combines the two by spreading room revenue across every available night.</p><p>In this hypothetical example, Strategy A sells 27 of 30 nights at an ADR of $185. Occupancy is 90%, room revenue is $4,995 and RevPAR is $166.50. Strategy B fills all 30 nights at an ADR of $165. Occupancy reaches 100%, but room revenue is $4,950 and RevPAR is $165. The full calendar earns $45 less before any operating costs.</p>"
+      },
+      {
+        "heading": "What changes when you count every turnover?",
+        "html": "<figure><img src=\"/blog/short-stay-100-percent-occupancy-net-return/turnover-costs.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Hypothetical comparison of six changeovers costing 480 dollars and ten changeovers costing 800 dollars.\"><figcaption>Hypothetical owner-paid turnover cost of $80 per stay. Your actual arrangement may differ.</figcaption></figure><p>Now suppose Strategy A creates six stays and Strategy B creates ten. At a hypothetical owner-paid turnover cost of $80 per stay, Strategy A has $480 in turnover costs and leaves $4,515 before other expenses. Strategy B has $800 in turnover costs and leaves $4,150. In this illustration, the 90% strategy is $365 ahead after that one cost.</p><p>This is a comparison method, not an income forecast. A complete owner result also needs channel fees, management fees, utilities, consumables, maintenance and any cleaning amount recovered from guests. Count each cost once and use the same definition each month.</p>"
+      },
+      {
+        "heading": "How does revenue management protect the calendar?",
+        "html": "<figure><img src=\"/blog/short-stay-100-percent-occupancy-net-return/revenue-controls.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Calendar illustration showing a longer minimum stay far ahead, a gap rule between bookings and a shorter last-minute stay rule.\"><figcaption>Minimum stays can change with booking lead time and the shape of the remaining gap.</figcaption></figure><p>Dynamic pricing changes the nightly rate as demand and booking pace change. Revenue management goes further by deciding which stay patterns to accept. A low one-night price can fill a blank square while creating another clean, blocking a longer enquiry or leaving an awkward gap beside it.</p><p>One practical approach is to protect stronger dates with longer minimum stays while they are still far away, then relax the rule as arrival approaches. Gap rules can treat the one or two nights between existing bookings differently. PriceLabs documents minimum-stay controls for last-minute bookings, adjacent bookings and orphan gaps. A manager still needs to review the recommendation against the property’s actual costs and calendar.</p>"
+      },
+      {
+        "heading": "What should an owner see without managing every booking?",
+        "html": "<figure><img src=\"/blog/short-stay-100-percent-occupancy-net-return/owner-dashboard.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Owner dashboard illustration with occupancy, ADR, RevPAR, average stay length, changeovers and owner proceeds.\"><figcaption>A useful owner view connects hotel performance measures with operating activity and proceeds.</figcaption></figure><p>Peace of mind comes from clear boundaries and a report that explains decisions. Each month, ask for occupancy, ADR, RevPAR, average length of stay, number of changeovers, room revenue, operating deductions and owner proceeds. Add short notes for unusual discounts, blocked nights, repairs and dates where the minimum stay changed.</p><p>Agree in advance which routine pricing decisions the manager can make and which costs require approval. You can then oversee the outcome without watching the calendar every day. ProHouse uses PriceLabs, a property management system and operating workflows to manage rates and stays. <a href=\"/owners/#owner-enquiry\">Discuss your Sydney property with ProHouse</a> and ask how the owner reporting would work for your home.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "STR Australian Accommodation Monitor methodology — occupancy, ADR and RevPAR definitions",
+        "url": "https://str.com/sites/default/files/2019-07/aam_methodology.pdf"
+      },
+      {
+        "label": "PriceLabs — minimum-stay controls for gaps, lead time and adjacent bookings",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/understanding-min-nights"
+      },
+      {
+        "label": "ProHouse short-stay property management for owners",
+        "url": "/owners/"
+      }
+    ],
+    "cta": {
+      "label": "Discuss my property",
+      "url": "/owners/#owner-enquiry"
+    }
+  },
+  {
     "slug": "circular-quay-to-barangaroo-reserve-walk",
     "title": "How do you walk from Circular Quay to Barangaroo Reserve?",
     "category": "Sydney stay guides",
