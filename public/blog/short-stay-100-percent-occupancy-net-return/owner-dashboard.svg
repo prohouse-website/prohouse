@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Owner oversight dashboard</title>
+  <desc id="desc">A simple dashboard links hotel metrics, operating activity and owner proceeds.</desc>
+  <rect width="800" height="420" rx="28" fill="#172722"/>
+  <text x="42" y="54" fill="#e3fa85" font-family="Arial,sans-serif" font-size="18" letter-spacing="2">MONTHLY OWNER VIEW</text>
+  <text x="42" y="96" fill="#fffdf5" font-family="Arial,sans-serif" font-size="30" font-weight="700">See the outcome without watching every booking</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="132" width="220" height="98" rx="16" fill="#fffdf5"/><text x="64" y="165" fill="#526159" font-size="15">HOTEL METRICS</text><text x="64" y="202" fill="#172722" font-size="23" font-weight="700">Occupancy · ADR · RevPAR</text>
+    <rect x="290" y="132" width="220" height="98" rx="16" fill="#fffdf5"/><text x="312" y="165" fill="#526159" font-size="15">OPERATING ACTIVITY</text><text x="312" y="202" fill="#172722" font-size="23" font-weight="700">Stays · Cleans · Repairs</text>
+    <rect x="538" y="132" width="220" height="98" rx="16" fill="#fffdf5"/><text x="560" y="165" fill="#526159" font-size="15">OWNER RESULT</text><text x="560" y="202" fill="#172722" font-size="23" font-weight="700">Revenue · Costs · Proceeds</text>
+    <path d="M152 255v40h248v30M400 295h248v-40" fill="none" stroke="#e3fa85" stroke-width="4"/>
+    <rect x="244" y="325" width="312" height="58" rx="29" fill="#e3fa85"/>
+    <text x="400" y="361" text-anchor="middle" fill="#172722" font-size="20" font-weight="700">Manager notes explain unusual decisions</text>
+  </g>
+</svg>

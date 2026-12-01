@@ -41,3 +41,5 @@ From 1 December 2026, also publish one distinct daily article in the “Investor
 Report newly published/updated URLs, successful checks and factual/access blockers. Use actual Search Console metrics with date ranges. Treat public search observations separately from measured Google rankings. No claim of first-place placement, sitemap submission or indexing request without evidence.
 
 Choose a relevant article image for each new guide. Set `image.src` to a local public URL and `image.alt` to a meaningful description, or embed an illustrated figure in a section.
+
+For every new or substantially revised article, add at least one relevant visible image to every main topic section and set `sectionImages` to `true`. The build checks each opted-in section for an image, useful alt text and a local asset. Use responsive image sizing so illustrations remain legible on mobile.

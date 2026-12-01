@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Ninety percent occupancy can earn more room revenue</title>
+  <desc id="desc">A hypothetical comparison of 27 nights at 185 dollars and 30 nights at 165 dollars.</desc>
+  <rect width="800" height="420" rx="28" fill="#172722"/>
+  <text x="42" y="54" fill="#e3fa85" font-family="Arial,sans-serif" font-size="18" letter-spacing="2">HYPOTHETICAL 30-NIGHT MONTH</text>
+  <text x="42" y="96" fill="#fffdf5" font-family="Arial,sans-serif" font-size="30" font-weight="700">A fuller calendar can earn less</text>
+  <rect x="42" y="130" width="340" height="232" rx="18" fill="#f7f7ef"/>
+  <rect x="418" y="130" width="340" height="232" rx="18" fill="#f7f7ef"/>
+  <text x="70" y="174" fill="#172722" font-family="Arial,sans-serif" font-size="18">STRATEGY A</text>
+  <text x="70" y="225" fill="#172722" font-family="Arial,sans-serif" font-size="44" font-weight="700">90%</text>
+  <text x="70" y="255" fill="#526159" font-family="Arial,sans-serif" font-size="18">27 nights × $185 ADR</text>
+  <text x="70" y="317" fill="#172722" font-family="Arial,sans-serif" font-size="34" font-weight="700">$4,995</text>
+  <text x="70" y="344" fill="#526159" font-family="Arial,sans-serif" font-size="16">room revenue · RevPAR $166.50</text>
+  <text x="446" y="174" fill="#172722" font-family="Arial,sans-serif" font-size="18">STRATEGY B</text>
+  <text x="446" y="225" fill="#172722" font-family="Arial,sans-serif" font-size="44" font-weight="700">100%</text>
+  <text x="446" y="255" fill="#526159" font-family="Arial,sans-serif" font-size="18">30 nights × $165 ADR</text>
+  <text x="446" y="317" fill="#b43c5a" font-family="Arial,sans-serif" font-size="34" font-weight="700">$4,950</text>
+  <text x="446" y="344" fill="#526159" font-family="Arial,sans-serif" font-size="16">room revenue · RevPAR $165</text>
+  <text x="400" y="398" text-anchor="middle" fill="#fffdf5" font-family="Arial,sans-serif" font-size="18">The last three nights reduced room revenue by $45 in this example.</text>
+</svg>
