@@ -39,3 +39,5 @@ From 1 December 2026, also publish one distinct daily article in the “Investor
 ## Reporting
 
 Report newly published/updated URLs, successful checks and factual/access blockers. Use actual Search Console metrics with date ranges. Treat public search observations separately from measured Google rankings. No claim of first-place placement, sitemap submission or indexing request without evidence.
+
+Choose a relevant article image for each new guide. Set `image.src` to a local public URL and `image.alt` to a meaningful description, or embed an illustrated figure in a section.

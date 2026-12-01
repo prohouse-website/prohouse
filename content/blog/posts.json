@@ -37,6 +37,10 @@
     "cta": {
       "label": "Discuss my property",
       "url": "/owners/#owner-enquiry"
+    },
+    "image": {
+      "src": "/blog/short-stay-adr-dynamic-pricing-owner-returns/guide.svg",
+      "alt": "Two months, one apartment. $200 average nightly rate. 18 nights sold  ·  $3,600 room revenue $180 average nightly rate. 22 nights sold  ·  $3,960 room revenue $360 more revenue. Compare extra cleaning and fees next."
     }
   },
   {
@@ -201,6 +205,10 @@
     "cta": {
       "label": "Compare Wolli Creek rooms",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/assets/prohouse-hero-bedroom.webp",
+      "alt": "A furnished ProHouse bedroom. Check the listing for the bathroom arrangement."
     }
   },
   {
@@ -253,6 +261,10 @@
     "cta": {
       "label": "Compare Wolli Creek rooms",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/blog/sydney-airport-to-wolli-creek-how-long/guide.svg",
+      "alt": "Plan the whole airport transfer. Airport terminal. Allow time to collect bags and exit. Train or road transfer. Check the timetable or current traffic. Final walk. Follow the route to your entrance."
     }
   },
   {
@@ -301,6 +313,10 @@
     "cta": {
       "label": "Compare Wolli Creek rooms",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/blog/late-flight-sydney-airport-wolli-creek-self-check-in/guide.svg",
+      "alt": "Before your late flight. Complete arrival preparation. Allow time for approval during office hours. Save your arrival guide. Locate the entrance and access instructions. Check your door code. Have your phone charged before arrival."
     }
   },
   {
@@ -345,6 +361,10 @@
     "cta": {
       "label": "Discuss your property",
       "url": "/owners/"
+    },
+    "image": {
+      "src": "/blog/short-stay-property-owner-monthly-report/guide.svg",
+      "alt": "Read your owner statement. Start with bookings. Check the dates and room revenue. Review deductions. Match fees and costs to the statement. Reconcile the payout. Compare the transfer with your bank."
     }
   },
   {
@@ -397,6 +417,10 @@
     "cta": {
       "label": "Compare Wolli Creek rooms",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/assets/survey-sydney-harbour.jpg",
+      "alt": "Sydney Harbour, one destination for a city day trip."
     }
   },
   {
@@ -457,6 +481,10 @@
     "cta": {
       "label": "Check Wolli Creek room availability",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/assets/images/prohouse-hero-bedroom.webp",
+      "alt": "A ProHouse bedroom for an overnight stay in Wolli Creek."
     }
   },
   {
@@ -509,6 +537,10 @@
     "cta": {
       "label": "Ask about your pre-auth",
       "url": "/contact/"
+    },
+    "image": {
+      "src": "/blog/card-authorisation-hold/guide.svg",
+      "alt": "Credit card pre-authorisation. Hold placed. A pending amount appears. Hold released. Your bank clears the hold. Check your balance. The pending entry usually disappears."
     }
   },
   {
@@ -553,6 +585,10 @@
     "cta": {
       "label": "Compare stays and check dates",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/assets/prohouse-hero-living.webp",
+      "alt": "The living area is shared when you book a private room at ProHouse."
     }
   },
   {
@@ -597,6 +633,10 @@
     "cta": {
       "label": "Find your Sydney stay",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/blog/self-check-in-short-stay-checklist/guide.svg",
+      "alt": "Ready for self-check-in?. Confirm the address. Find the correct building and entrance. Save access instructions. Check the release time for your code. Keep support details handy. Know how to contact your host."
     }
   },
   {
@@ -641,6 +681,10 @@
     "cta": {
       "label": "Check airport-stay availability",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/assets/apartment-living.webp",
+      "alt": "Apartment living space. Check which areas are private when comparing stays."
     }
   },
   {
@@ -685,6 +729,10 @@
     "cta": {
       "label": "Discuss your property with ProHouse",
       "url": "/owners/"
+    },
+    "image": {
+      "src": "/assets/sydney-harbour-owners.webp",
+      "alt": "Sydney Harbour, Australia."
     }
   },
   {
@@ -737,6 +785,10 @@
     "cta": {
       "label": "Discuss your property with ProHouse",
       "url": "/owners/"
+    },
+    "image": {
+      "src": "/assets/images/prohouse-hero-dining.webp",
+      "alt": "A dining area that guests share in a private-room listing."
     }
   },
   {
@@ -793,6 +845,10 @@
     "cta": {
       "label": "Check Wolli Creek stay availability",
       "url": "/book/"
+    },
+    "image": {
+      "src": "/assets/images/prohouse-hero-dining.webp",
+      "alt": "The shared dining space for meals during a Wolli Creek stay."
     }
   }
 ]
