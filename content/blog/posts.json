@@ -1,5 +1,46 @@
 [
   {
+    "slug": "manly-wharf-to-manly-beach-walk",
+    "title": "How do you walk from Manly Wharf to the ocean beach?",
+    "category": "Sydney stay guides",
+    "published": "2026-12-03",
+    "description": "Find the ocean side of Manly after the ferry from Circular Quay. Three photos show the wharf, The Corso and the beach, with a choice of where to turn back.",
+    "intro": "Leave Manly Wharf on the town side and follow The Corso straight through to Manly Beach. The ferry arrives on Sydney Harbour, so the first water you see is on the opposite side of town from the surf. These three photos show where to start, which street to take and where to decide whether to keep walking.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Start on the harbour side at Manly Wharf",
+        "html": "<figure><img src=\"/blog/manly-wharf-to-manly-beach-walk/wharf.webp\" width=\"900\" height=\"674\" style=\"width:100%;height:auto\" alt=\"Blue Manly Wharf lettering above the terminal entrance beside its clock tower.\"><figcaption>Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Manly_Wharf.jpg\">Hpeterswald</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Resized and converted to WebP.</figcaption></figure><p>The ferry from Circular Quay delivers you to the harbour side of Manly. If the outing you had in mind was watching the ocean swell, keep going on foot. If you came for the ferry ride and a look across the harbour, this is the side to linger on.</p><p>Before leaving the wharf, check the return sailing for your date in the Transport for NSW Trip Planner. Work backwards from any connection at Circular Quay and allow time to walk back and board.</p>"
+      },
+      {
+        "heading": "Take The Corso across town",
+        "html": "<figure><img src=\"/blog/manly-wharf-to-manly-beach-walk/corso.webp\" width=\"900\" height=\"600\" style=\"width:100%;height:auto\" alt=\"Pedestrians crossing a street at the entrance to the palm-lined Manly Corso.\"><figcaption>Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Manly-The-Corso.jpg\">Stefano</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Resized and converted to WebP.</figcaption></figure><p>Leave the wharf on the town side and look for The Corso. The pedestrian mall runs between the wharf and Manly Beach. Keep the harbour behind you and follow the palms and shopfronts towards the ocean. Following the waterfront from the wharf would take you around the harbour shore instead.</p><details><summary>What should I look for on the way back?</summary><p>From the ocean, turn inland onto The Corso. The large MANLY WHARF sign in the first photo is your landmark at the harbour end.</p></details>"
+      },
+      {
+        "heading": "Choose your turnaround at the ocean beach",
+        "html": "<figure><img src=\"/blog/manly-wharf-to-manly-beach-walk/beach.webp\" width=\"900\" height=\"600\" style=\"width:100%;height:auto\" alt=\"Sand, breaking waves and the curve of the Manly ocean beachfront.\"><figcaption>Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Manly_Beach.jpg\">Enochlau</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Resized and converted to WebP.</figcaption></figure><p>The open sweep of sand at the end of The Corso is Manly Beach. For a short outing, make this your turnaround. You get both shorelines and can retrace the same street to the ferry without planning a second route.</p><p>For a longer outing, turn right as you face the sea and follow the coastal path towards Shelly Beach. It adds a second stretch of walking in each direction, with some slopes. If your return sailing is the fixed part of the day, choose a turnaround time before you leave The Corso.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Destination NSW’s guide to the Manly ferry, The Corso and Shelly Beach walk",
+        "url": "https://www.sydney.com/in/destinations/sydney/sydney-city/city-centre/transport/circular-quay-manly-ferry"
+      },
+      {
+        "label": "Transport for NSW Trip Planner for return sailings and connections",
+        "url": "https://transportnsw.info/trip"
+      }
+    ],
+    "cta": {
+      "label": "Explore places to stay in Wolli Creek",
+      "url": "/stays/"
+    },
+    "image": {
+      "src": "/blog/manly-wharf-to-manly-beach-walk/beach.webp",
+      "alt": "Sand, breaking waves and the curve of the Manly ocean beachfront."
+    }
+  },
+  {
     "slug": "short-stay-100-percent-occupancy-net-return",
     "title": "Is 100% occupancy costing your short stay money?",
     "category": "Investor’s Corner",
