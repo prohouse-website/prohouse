@@ -12,10 +12,12 @@ export async function vendorAPI(request, upstreamOrigin) {
   headers.delete('Host');
   headers.delete('Referer');
   headers.delete('Cloudflare-Workers-Version-Overrides');
-  // Only forward the portal's session, never unrelated website cookies.
-  const session = (headers.get('Cookie') || '').split(';').map(c => c.trim()).find(c => c.startsWith('ph_cleaner_session='));
+  // The code challenge and session are the only portal cookies the upstream needs.
+  // Keep unrelated website cookies away from the vendor agreement service.
+  const portalCookies = (headers.get('Cookie') || '').split(';').map(c => c.trim())
+    .filter(c => /^(?:ph_cleaner_challenge|ph_cleaner_session)=[^;]*$/.test(c));
   headers.delete('Cookie');
-  if (session) headers.set('Cookie', session);
+  if (portalCookies.length) headers.set('Cookie', portalCookies.join('; '));
   if (unsafe) headers.set('Origin', upstream.origin);
   try {
     const result = await fetch(new Request(upstream, new Request(request, { headers, redirect: 'manual' })));
