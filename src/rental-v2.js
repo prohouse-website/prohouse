@@ -56,7 +56,7 @@ function chosen(ids){
  const distinct=new Set(ids);
  const library=new Set(RENTAL_CLAUSES.map(c=>c.id));
  if(distinct.size!==ids.length||ids.some(x=>!library.has(x)))throw Error('Unknown or repeated clauses.');
- return RENTAL_CLAUSES.filter(c=>distinct.has(c.id)&&!c.heading).map(c=>({id:c.id,section:c.section,text:c.text}));
+ return RENTAL_CLAUSES.filter(c=>distinct.has(c.id)&&!c.heading).map(c=>({id:c.id,section:c.section,text:c.text,number:c.id}));
 }
 async function emailSend(env,to,subject,body,attachments=[],idempotencyKey){
  if(!env.RESEND_API_KEY)throw Error('RESEND_API_KEY missing.');
@@ -445,8 +445,10 @@ async function documentPDF(row,completed){
  for(const c of clauses){
   if(c.section!==last){last=c.section;termHeading((last||'')+'  '+(names[last]||'Other terms'));}
   index++;
-  if(c.id==='3.2.2')breakClause(index);
-  else termText(index+'. '+c.text);
+  // Existing snapshots used sequential numbering and keep it through execution.
+  const number=c.number||index;
+  if(c.id==='3.2.2')breakClause(number);
+  else termText(number+'. '+c.text);
  }
  page();section('Signatures and identity verification');
  groupTitle('Execution record');
