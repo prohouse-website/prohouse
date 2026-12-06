@@ -587,9 +587,12 @@ export async function rentalV2(req,env){
   if(path==='guest/get'&&req.method==='GET'){
    const r=await guest(req,env);if(!r)return reply(404,'Invitation not found.');
    if(checkExpiry(r))return reply(410,'Invitation expired. Ask ProHouse to send a new agreement.');
-   if(r.status==='sent'&&!sendingEnabled(env))return reply(409,'Guest invitations are disabled in this preview.');
-   if(r.status==='sent'&&!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval for this invitation.');
-   return reply(200,'Agreement',{agreement:safe(r)});
+   let signingHold=null;
+   if(r.status==='sent'){
+    if(!sendingEnabled(env))signingHold='Sending and signing are turned off in this environment.';
+    else if(!await complianceReview(env,r))signingHold='You can read the agreement below. ProHouse needs to confirm compliance approval before you can verify your identity or sign.';
+   }
+   return reply(200,'Agreement',{agreement:safe(r),signingHold});
   }
   if(path==='guest/identity/start'&&req.method==='POST'){
    if(!isOwnOrigin(req))return reply(403,'Origin not allowed.');
