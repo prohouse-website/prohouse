@@ -94,6 +94,30 @@ async function owner(req,env){
  return !!row;
 }
 async function agreement(env,id){return db(env).prepare('SELECT * FROM rental_v2_agreements WHERE id=?').bind(id).first()}
+const NSW_OCCUPANCY_TYPE='nsw-registrable-boarding-house';
+const COMPLIANCE_VERSION='1';
+const REVIEW_REQUIRED='This agreement needs recorded NSW compliance approval before it can proceed.';
+const sendingEnabled=env=>env.RENTAL_V2_SENDING_ENABLED==='true';
+
+function reviewFingerprint(row,schedule=JSON.parse(row.schedule_json)){
+ return hash(JSON.stringify([
+  COMPLIANCE_VERSION,NSW_OCCUPANCY_TYPE,row.id,row.guest_email,JSON.parse(row.clauses_json),
+  schedule,PAYMENT_NOTICE_VERSION,paymentNotice(schedule)
+ ]));
+}
+
+async function complianceReview(env,row,fingerprint=undefined){
+ const lookup=async digest=>db(env).prepare(
+  'SELECT occupancy_type AS occupancyType, review_reference AS reference, approved_at AS approvedAt FROM rental_v2_compliance WHERE agreement_id=? AND fingerprint=? AND occupancy_type=?'
+ ).bind(row.id,digest,NSW_OCCUPANCY_TYPE).first();
+ const exact=await lookup(fingerprint??await reviewFingerprint(row));
+ if(exact||row.status!=='guest_signed')return exact;
+ // A guest may select a period only from the options the reviewer approved.
+ const schedule=JSON.parse(row.schedule_json);
+ if(!schedule.end||calculateEnd(schedule.start,schedule.period)!==schedule.end)return null;
+ return lookup(await reviewFingerprint(row,{...schedule,period:'Guest chooses',end:''}));
+}
+
 function safe(row,admin=false){
  const obj={id:row.id,status:row.status,clauses:JSON.parse(row.clauses_json),schedule:JSON.parse(row.schedule_json),guestEmail:row.guest_email,guestName:row.guest_full_name||null,sentAt:row.sent_at,deadlineAt:row.deadline_at,guestSignedAt:row.guest_signed_at,providerSignedAt:row.provider_signed_at,identityStatus:row.identity_status,diditStarted:!!row.identity_session_id};
  if(admin){obj.guestName=row.guest_full_name;obj.guestDob=row.guest_dob;obj.guestPhone=row.guest_phone;obj.verifiedName=row.verified_name;obj.verifiedDob=row.verified_dob;obj.identityCheckedAt=row.identity_checked_at;obj.diditSessionId=row.identity_session_id;}
@@ -449,30 +473,43 @@ export async function rentalV2(req,env){
     return reply(409,'A signed agreement cannot be edited. Create a new agreement instead.');
    const selected=chosen(b.selectedIds),schedule=scanFields(b.schedule),to=clean(b.guestEmail,254).toLowerCase(),guestName=clean(b.guestName,140);
    if(!email(to)||!selected.length)return reply(400,'Guest email and at least one clause required.');
-   const stamp=now(),isDraft=old.status==='draft',newToken=isDraft?null:token(),deadline=isDraft?null:plus(24*60);
+   const stamp=now();
    // A revision is atomic with the change: a guest signing in the meantime makes the edit fail.
    const update=await db(env).prepare(
-    "UPDATE rental_v2_agreements SET status=?,clauses_json=?,schedule_json=?,guest_email=?,guest_full_name=?,guest_token_hash=?,deadline_at=?,sent_at=?,guest_dob=NULL,guest_phone=NULL,identity_session_id=NULL,identity_verification_url=NULL,identity_status=NULL,verified_name=NULL,verified_dob=NULL,identity_checked_at=NULL,updated_at=? WHERE id=? AND status=? AND guest_signed_at IS NULL AND updated_at=?")
-    .bind(isDraft?'draft':'sent',JSON.stringify(selected),JSON.stringify(schedule),to,guestName||null,
-      newToken?await hash(newToken):null,deadline,isDraft?null:stamp,stamp,id,old.status,old.updated_at).run();
+    "UPDATE rental_v2_agreements SET status='draft',clauses_json=?,schedule_json=?,guest_email=?,guest_full_name=?,guest_token_hash=NULL,deadline_at=NULL,sent_at=NULL,guest_dob=NULL,guest_phone=NULL,identity_session_id=NULL,identity_verification_url=NULL,identity_status=NULL,verified_name=NULL,verified_dob=NULL,identity_checked_at=NULL,updated_at=? WHERE id=? AND status=? AND guest_signed_at IS NULL AND updated_at=?")
+    .bind(JSON.stringify(selected),JSON.stringify(schedule),to,guestName||null,stamp,id,old.status,old.updated_at).run();
    if(update.meta?.changes!==1)return reply(409,'The guest has signed or the agreement changed. Refresh and try again.');
    await db(env).prepare('INSERT INTO rental_v2_revisions (agreement_id,previous_guest_email,previous_guest_name,previous_schedule_json,previous_clauses_json,changed_at) VALUES (?,?,?,?,?,?)')
     .bind(id,old.guest_email,old.guest_full_name,old.schedule_json,old.clauses_json,stamp).run();
-   if(isDraft)return reply(200,'Draft updated. Nothing has been sent.',{status:'draft',agreementId:id});
-   await emailSend(env,to,'UPDATED ProHouse rental agreement: please review and sign',
-    'Your ProHouse agreement has been updated. The new invitation below replaces your previous invitation. All older links and Didit sessions are invalid.\n\n' +
-    'Review and sign within 24 hours, by '+deadline+'.\n\n' +
-    'Your private invitation: '+APP_ORIGIN(req)+'/operations/rental/#guest='+newToken+'\n\n' +
-    'Please review the guest name, rent and agreement terms before proceeding. Complete your Didit ID verification again.\n\nDo not forward this link.');
-   return reply(200,'Unsigned agreement updated and new guest invitation emailed. Previous links revoked.',{status:'sent',deadlineAt:deadline,agreementId:id});
+   return reply(200,'Draft saved. Any previous link has been revoked. Review the saved agreement before sending.',{status:'draft',agreementId:id});
+  }
+  if(path==='owner/approve'&&req.method==='POST'){
+   if(!isOwnOrigin(req)||!await owner(req,env))return reply(403,'Sign in as ProHouse first.');
+   const b=await apiBody(req),reference=clean(b.reference,200);
+   if(b.occupancyType!==NSW_OCCUPANCY_TYPE||b.confirmed!==true||!reference)
+    return reply(400,'Confirm the NSW occupancy classification and supply the external legal review reference.');
+   const r=await agreement(env,clean(b.agreementId,100));
+   if(!r||!['draft','guest_signed'].includes(r.status))
+    return reply(409,'This agreement is unavailable for compliance review.');
+   const fingerprint=await reviewFingerprint(r);
+   if(r.status==='guest_signed'&&b.reviewedBeforeSigning!==true)
+    return reply(400,'Confirm that external legal approval was given before the guest signed.');
+   if(b.fingerprint!==fingerprint)return reply(409,'The agreement changed. Open it again and review the current version.');
+   const result=await db(env).prepare(
+    'INSERT INTO rental_v2_compliance (agreement_id,fingerprint,occupancy_type,review_reference,approved_at) SELECT id,?,?,?,? FROM rental_v2_agreements WHERE id=? AND status=? AND updated_at=? AND clauses_json=? AND schedule_json=? AND guest_email=? ON CONFLICT(agreement_id,fingerprint) DO NOTHING'
+   ).bind(fingerprint,NSW_OCCUPANCY_TYPE,reference,now(),r.id,r.status,r.updated_at,r.clauses_json,r.schedule_json,r.guest_email).run();
+   if(result.meta?.changes!==1)return reply(409,'The agreement changed or this review was already recorded. Refresh the agreement.');
+   return reply(200,'Compliance approval recorded.');
   }
   if(path==='owner/send'&&req.method==='POST'){
    if(!await owner(req,env))return reply(403,'Sign in as ProHouse first.');
    if(env.RENTAL_V2_SENDING_ENABLED!=='true')return reply(409,'Sending is disabled until the lease template has legal approval and production settings are configured.');
    const id=clean((await apiBody(req)).agreementId,100),r=await agreement(env,id);
    if(!r||r.status!=='draft')return reply(409,'Only a draft can be sent.');
+   if(!await complianceReview(env,r))return reply(409,REVIEW_REQUIRED);
    const t=token(),h=await hash(t),deadline=plus(24*60),sent=now();
-   await db(env).prepare("UPDATE rental_v2_agreements SET status='sent',guest_token_hash=?,deadline_at=?,sent_at=?,updated_at=? WHERE id=? AND status='draft'").bind(h,deadline,sent,sent,id).run();
+   const result=await db(env).prepare("UPDATE rental_v2_agreements SET status='sent',guest_token_hash=?,deadline_at=?,sent_at=?,updated_at=? WHERE id=? AND status='draft' AND updated_at=? AND clauses_json=? AND schedule_json=? AND guest_email=?").bind(h,deadline,sent,sent,id,r.updated_at,r.clauses_json,r.schedule_json,r.guest_email).run();
+   if(result.meta?.changes!==1)return reply(409,'The draft changed. Open it again before sending.');
    // If delivery fails, the owner can resend a new link; old links are revoked.
    await emailSend(env,r.guest_email,'ProHouse rental agreement: complete within 24 hours',`You have been invited to review and sign a ProHouse rental agreement.\n\nComplete by ${deadline}.\n\nOpen your private link: ${APP_ORIGIN(req)}/operations/rental/#guest=${t}\n\nYou will provide your legal name, date of birth and phone number, verify your ID with Didit, review the agreement and sign. The rent and selected terms cannot be changed.\n\nDo not forward your link.`);
    return reply(200,'Invitation sent',{deadlineAt:deadline});
@@ -482,14 +519,19 @@ export async function rentalV2(req,env){
    if(env.RENTAL_V2_SENDING_ENABLED!=='true')return reply(409,'Sending is disabled pending legal approval.');
    const id=clean((await apiBody(req)).agreementId,100),r=await agreement(env,id);
    if(!r||!['sent','expired'].includes(r.status))return reply(409,'Resend only for unsigned agreements.');
+   if(!await complianceReview(env,r))return reply(409,REVIEW_REQUIRED);
    const t=token(),deadline=plus(24*60),stamp=now();
-   await db(env).prepare("UPDATE rental_v2_agreements SET status='sent',guest_token_hash=?,deadline_at=?,sent_at=?,guest_dob=NULL,guest_phone=NULL,identity_session_id=NULL,identity_verification_url=NULL,identity_status=NULL,verified_name=NULL,verified_dob=NULL,identity_checked_at=NULL,updated_at=? WHERE id=? AND status IN ('sent','expired')").bind(await hash(t),deadline,stamp,stamp,id).run();
+   const result=await db(env).prepare("UPDATE rental_v2_agreements SET status='sent',guest_token_hash=?,deadline_at=?,sent_at=?,guest_dob=NULL,guest_phone=NULL,identity_session_id=NULL,identity_verification_url=NULL,identity_status=NULL,verified_name=NULL,verified_dob=NULL,identity_checked_at=NULL,updated_at=? WHERE id=? AND status IN ('sent','expired') AND guest_token_hash IS ? AND updated_at=? AND clauses_json=? AND schedule_json=? AND guest_email=?").bind(await hash(t),deadline,stamp,stamp,id,r.guest_token_hash,r.updated_at,r.clauses_json,r.schedule_json,r.guest_email).run();
+   if(result.meta?.changes!==1)return reply(409,'The agreement changed. Open it again before resending.');
    await emailSend(env,r.guest_email,'Your new ProHouse rental agreement invitation',`Your previous invitation has been replaced. Complete your agreement within 24 hours by ${deadline}.\n\nPrivate link: ${APP_ORIGIN(req)}/operations/rental/#guest=${t}`);
    return reply(200,'Fresh invitation issued',{deadlineAt:deadline});
   }
   if(path==='owner/get'&&req.method==='GET'){
    if(!await owner(req,env))return reply(403,'Sign in as ProHouse first.');const r=await agreement(env,u.searchParams.get('id'));
-   if(!r)return reply(404,'Agreement not found.');return reply(200,'Agreement',{agreement:safe(r,true)});
+   if(!r)return reply(404,'Agreement not found.');
+   const fingerprint=await reviewFingerprint(r);
+   const approval=await complianceReview(env,r,fingerprint);
+   return reply(200,'Agreement',{agreement:safe(r,true),compliance:{fingerprint,approval,sendingEnabled:sendingEnabled(env)}});
   }
   if(path==='owner/pdf'&&req.method==='GET'){
    if(!await owner(req,env))return reply(403,'Sign in as ProHouse first.');const r=await agreement(env,u.searchParams.get('id'));
@@ -499,11 +541,13 @@ export async function rentalV2(req,env){
   if(path==='guest/get'&&req.method==='GET'){
    const r=await guest(req,env);if(!r)return reply(404,'Invitation not found.');
    if(checkExpiry(r))return reply(410,'Invitation expired. Ask ProHouse to send a new agreement.');
+   if(r.status==='sent'&&(!sendingEnabled(env)||!await complianceReview(env,r)))return reply(409,'Ask ProHouse to confirm compliance approval for this invitation.');
    return reply(200,'Agreement',{agreement:safe(r)});
   }
   if(path==='guest/identity/start'&&req.method==='POST'){
    if(!isOwnOrigin(req))return reply(403,'Origin not allowed.');
    const r=await guest(req,env);if(!r||r.status!=='sent'||checkExpiry(r))return reply(409,'Invitation is not active.');
+   if(!sendingEnabled(env)||!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval before verifying your identity.');
    if(!env.DIDIT_API_KEY||!env.DIDIT_WORKFLOW_ID)return reply(503,'Didit is not configured.');
    if(!await throttle(req,env,'didit'))return reply(429,'Please try again shortly.');
    const b=await apiBody(req),givenNames=clean(b.givenNames,100),familyName=clean(b.familyName,100),name=givenNames&&familyName?clean(givenNames+' '+familyName,140):'',dob=clean(b.dob,20),phone=clean(b.phone,45);
@@ -524,6 +568,7 @@ export async function rentalV2(req,env){
   }
   if(path==='guest/identity/status'&&req.method==='POST'){
    const r=await guest(req,env);if(!r||r.status!=='sent'||checkExpiry(r))return reply(409,'Invitation is not active.');
+   if(!sendingEnabled(env)||!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval before verifying your identity.');
    if(!r.identity_session_id)return reply(400,'Start verification first.');
    const result=normalizeDidit(await didit(env,'session/'+encodeURIComponent(r.identity_session_id)+'/decision/'));
    const outcome=identityOutcome(result,r.guest_full_name,r.guest_dob);
@@ -533,6 +578,7 @@ export async function rentalV2(req,env){
   }
   if(path==='guest/sign'&&req.method==='POST'){
    const r=await guest(req,env);if(!r||r.status!=='sent'||checkExpiry(r))return reply(409,'Invitation is not active.');
+   if(!sendingEnabled(env)||!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval before signing.');
    const b=await apiBody(req);if(b.consent!==true||b.paymentAcknowledged!==true||!dataUrl(b.signature))return reply(400,'Please read and acknowledge the payment deadlines before signing.');
     const scheduled=JSON.parse(r.schedule_json);
     const period=scheduled.period==='Guest chooses'?clean(b.period,12):scheduled.period;
@@ -559,6 +605,7 @@ export async function rentalV2(req,env){
    if(env.RENTAL_V2_SENDING_ENABLED!=='true')return reply(409,'Execution is disabled pending legal approval.');
    const b=await apiBody(req),r=await agreement(env,clean(b.agreementId,100));
    if(!r||r.status!=='guest_signed')return reply(409,'A verified guest signature is required first.');
+   if(!await complianceReview(env,r))return reply(409,REVIEW_REQUIRED);
    if(!dataUrl(b.signature)||b.consent!==true)return reply(400,'Provider signature and confirmation required.');
    if(!r.identity_session_id)return reply(409,'Didit verification is missing.');
    const latest=normalizeDidit(await didit(env,'session/'+encodeURIComponent(r.identity_session_id)+'/decision/'));
@@ -570,7 +617,8 @@ export async function rentalV2(req,env){
    const completed={...r,provider_signature:b.signature,provider_signed_at:signed,content_sha256:signatureHash,status:'completed'};
    const pdf=await documentPDF(completed,true);
    if(pdf.length>2_000_000)throw Error('PDF too large for storage.');
-   await db(env).prepare("UPDATE rental_v2_agreements SET status='completed',provider_signature=?,provider_signed_at=?,content_sha256=?,final_pdf=?,updated_at=? WHERE id=? AND status='guest_signed'").bind(b.signature,signed,signatureHash,pdf,signed,r.id).run();
+   const result=await db(env).prepare("UPDATE rental_v2_agreements SET status='completed',provider_signature=?,provider_signed_at=?,content_sha256=?,final_pdf=?,updated_at=? WHERE id=? AND status='guest_signed'").bind(b.signature,signed,signatureHash,pdf,signed,r.id).run();
+   if(result.meta?.changes!==1)return reply(409,'The agreement has already been countersigned.');
    const att=[{filename:'ProHouse-Signed-Rental-'+r.id+'.pdf',content:b64(pdf),content_type:'application/pdf'}];
    const schedule=JSON.parse(r.schedule_json);
    const AUD=n=>'AUD '+Number(n||0).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});

@@ -97,7 +97,7 @@
       "VENDOR_PORTAL_ORIGIN": "https://new-vendor-agreement-portal-prohouse.hi-07f.workers.dev",
       "ANALYTICS_FROM_EMAIL": "ProHouse Share Bill Preview <no-reply@prohouse.com.au>",
       "DIDIT_LONGSTAY_MONTHLY_LIMIT": "25",
-      "RENTAL_V2_SENDING_ENABLED": "true"
+      "RENTAL_V2_SENDING_ENABLED": "false"
     },
     "d1_databases": [
       {
