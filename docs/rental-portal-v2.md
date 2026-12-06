@@ -20,7 +20,7 @@ A separate, replacement rental agreement workflow for `prohouse-website/prohouse
 2. The uploaded original agreement contains legally problematic eviction, lock-out, late-fee and bond clauses. **Live invitations and signatures require the environment switch and a review record for the saved agreement.** See the NSW workflow below.
 3. The owner notification currently attaches a **Didit verification summary PDF**, not an actual photograph of a government identity document or Didit's full PDF session report. That full report is available through the authenticated Didit Business Console. Automated retrieval and secure export have not been validated against Didit's report APIs. Do not call the summary an ID scan.
 4. This initial PDF renderer uses PDF standard fonts and replaces characters it cannot encode. Before signing with accented legal names or non-Latin scripts, replace it with an embedded Unicode-capable PDF font and regression-test Unicode names. Never send a final PDF with a mismatched legal name.
-5. Single-guest workflow is implemented. Multiple signers need individual invitation tokens and independently verified signature slots.
+5. New agreements can use the application workflow below for one or two independently verified signers. Invitations issued before it is enabled use the existing single-guest flow.
 6. Production-hardening before launch should include transactional email outbox handling, signed webhook reconciliation, abuse/identity attempt monitoring, full accessibility QA, retention policy and a privacy notice.
 
 ## Apply to existing ProHouse repository
@@ -90,3 +90,14 @@ Never place Didit/Resend API keys in JavaScript, GitHub or the browser.
 A guest can sign after Didit reports a result, including manual review, a decline, an expired or abandoned check, a request for more information, or an identity mismatch. An unopened or still-running session stays at the Didit step. ProHouse must resolve outstanding checks in Didit before countersigning.
 
 The portal emails the configured administrator list when a Didit session needs attention. An isolated five-minute Worker check also covers recent invitations when the guest leaves the page. The alert uses agreement and Didit session references so reviewers can open the secure consoles. Apply the current schema before rollout to enable the alert delivery record.
+
+## Employment evidence and sequential lease signatures
+
+Apply the current additive `schema/rental-v2.sql` before deploying this version. Set the Worker secret `RENTAL_PROOF_KEY` to a strong, dedicated random value. Keep it stable while evidence remains in its review window. Set `RENTAL_APPLICATIONS_ENABLED=true` in the environment when ready to enable the new workflow for newly sent agreements. Existing invitations continue with their original flow. The existing sending switch and NSW legal approval also apply.
+
+- The first applicant chooses one or two applicants. For two, they enter a distinct email address and enter their own employment details, attach one payslip or alternative evidence of ability to pay, and sign the lease.
+- The second invitation is sent only after applicant 1 signs. Applicant 2 supplies their own evidence and Didit check, then signs the same clauses and Schedule A, including the term fixed by applicant 1. Both invitation pages show signature milestones. If the second invitation fails or expires, use **Resend applicant 2 invitation** in the owner dashboard.
+- ProHouse receives updates at invitation, each signature and completion. The owner dashboard shows both applicants and lets an authenticated administrator download each private proof file. Review the documents and resolve both Didit checks before countersigning. Each recipient receives the completed PDF separately.
+- Evidence accepts PDF, JPEG or PNG up to 5 MB. Documents are encrypted, available only to authorised admins for up to 30 days, and are excluded from email, guest views and the agreement PDF. Applicants can redact unrelated details. The scheduled cleanup removes archived document bytes after the review window.
+
+Run the sequential workflow test with Node.js 24 using `node test/rental-applicants.test.mjs`. It uses SQLite and simulated Didit, email and PDF services. Verify the real PDF, email delivery and hosted Didit return with synthetic data in a dedicated test environment before enabling live intake.

@@ -75,3 +75,20 @@ CREATE TABLE IF NOT EXISTS rental_v2_identity_alerts (
  sent_at TEXT NOT NULL,
  PRIMARY KEY (agreement_id,session_id)
 );
+
+CREATE TABLE IF NOT EXISTS rental_v2_intake (
+ agreement_id TEXT PRIMARY KEY REFERENCES rental_v2_agreements(id),
+ primary_id TEXT UNIQUE REFERENCES rental_v2_agreements(id),
+ employment TEXT,
+ income_source TEXT,
+ proof_type TEXT,
+ proof_iv BLOB,
+ submitted_at TEXT,
+ invitation_delivered_at TEXT
+);
+CREATE TABLE IF NOT EXISTS rental_v2_income_chunks (
+ agreement_id TEXT NOT NULL REFERENCES rental_v2_intake(agreement_id),
+ part INTEGER NOT NULL,
+ ciphertext BLOB NOT NULL,
+ PRIMARY KEY (agreement_id,part)
+);

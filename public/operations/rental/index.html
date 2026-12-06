@@ -6,10 +6,19 @@
 <div id="editor0" class="grid"><main class="panel"><div class="row spaced"><h2>Choose contract clauses</h2><span class="status">OWNER ONLY</span></div><p class="sub">All clauses are selected by default. Untick anything you wish to exclude. The guest never sees excluded clauses.</p><div class="row"><button onclick="selectAll(true)">Select all</button><button onclick="selectAll(false)">Deselect all</button><span class="count" id="clauseCount"></span></div><div id="clauseList"></div><div class="row spaced actions"><span class="tiny dim">All selected text is frozen when the invitation is sent.</span><button class="primary" onclick="ownerStep(1)">Continue to Schedule A →</button></div></main><aside class="panel right"><h2>Document preview</h2><div class="metric"><div><b id="includedCount">0</b><span>Included</span></div><div><b id="excludedCount">0</b><span>Excluded</span></div></div><div class="note">The uploaded agreement includes eviction and deposit clauses requiring review against applicable law. This portal will not issue live invitations until approved.</div><div class="scroll" id="mini"></div></aside></div>
 <div id="editor1" class="grid hidden"><main class="panel"><h2>Schedule A</h2><p class="sub">Only ProHouse sets the weekly rent, dates, property and charges.</p><div class="fields" id="scheduleFields"></div><div class="row spaced actions"><button onclick="ownerStep(0)">← Clauses</button><button class="primary" onclick="ownerStep(2)">Review agreement →</button></div></main><aside class="panel right"><h2>Guest access</h2><p class="sub">The guest receives one private 24-hour invitation. They can enter their identity details and sign, but cannot change Schedule A or your selected clauses.</p></aside></div>
 <div id="editor2" class="grid hidden"><main class="panel"><h2>Final review</h2><p class="sub">Save the agreement, then review the saved PDF and record compliance approval in Agreement activity.</p><div class="paper scroll" id="fullPreview"></div><div class="row spaced actions"><button onclick="ownerStep(1)">← Edit</button><div class="row"><button class="dark" id="saveDraftBtn" onclick="saveDraft()">Save agreement draft</button></div></div><p id="draftRef" class="tiny dim"></p></main><aside class="panel right"><h2>Compliance review</h2><p class="sub">An authorised ProHouse administrator can record external legal approval for the saved NSW boarding house occupancy agreement.</p></aside></div>
-<div id="editor3" class="grid hidden"><main class="panel"><h2>Agreement activity</h2><p class="sub">Private status history for your invitations.</p><div class="row"><button onclick="refreshAgreements()">Refresh list</button><button onclick="newAgreement()">+ New agreement</button></div><div id="agreementsList"></div><div id="selectedAgreement" class="hidden"><hr><h3 id="selectedHeading">Agreement</h3><div id="selectedDetails" class="paper"></div><div id="complianceReview" class="note hidden"></div><div class="row actions"><button class="dark hidden" id="editUnsignedBtn" onclick="editUnsignedAgreement()">Edit guest / pricing / agreement</button></div><div id="providerSignBox" class="hidden"><h3>Provider signature</h3><p class="sub">Review the verified identity and agreement before countersigning.</p><canvas class="sig" id="ownerCanvas" width="800" height="170"></canvas><div class="row actions"><button onclick="clearCanvas('ownerCanvas')">Clear</button><label><input type="checkbox" id="providerConsent"> I authorise ProHouse to sign this agreement.</label><button class="primary" onclick="providerSign()">Countersign & email final PDF</button></div></div><button onclick="downloadAgreement()">Download agreement PDF</button></div></main><aside class="panel right"><h2>Identity verification</h2><p class="sub">The owner notification records the verified guest's identity details and Didit session reference. View or export the sensitive document images and Didit PDF report from the secure Didit console, not an ordinary unencrypted email.</p></aside></div>
+<div id="editor3" class="grid hidden"><main class="panel"><h2>Agreement activity</h2><p class="sub">Private status history for your invitations.</p><div class="row"><button onclick="refreshAgreements()">Refresh list</button><button onclick="newAgreement()">+ New agreement</button></div><div id="agreementsList"></div><div id="selectedAgreement" class="hidden"><hr><h3 id="selectedHeading">Agreement</h3><div id="selectedDetails" class="paper"></div><div id="ownerApplicationProgress"></div><div id="complianceReview" class="note hidden"></div><div class="row actions"><button class="dark hidden" id="editUnsignedBtn" onclick="editUnsignedAgreement()">Edit guest / pricing / agreement</button></div><div id="providerSignBox" class="hidden"><h3>Provider signature</h3><p class="sub">Review the verified identity and agreement before countersigning.</p><canvas class="sig" id="ownerCanvas" width="800" height="170"></canvas><div class="row actions"><button onclick="clearCanvas('ownerCanvas')">Clear</button><label id="reviewApplicants" class="hidden"><input type="checkbox" id="applicationsReviewed"> I reviewed the applicants’ employment and income evidence.</label><label><input type="checkbox" id="providerConsent"> I authorise ProHouse to sign this agreement.</label><button class="primary" onclick="providerSign()">Countersign & email final PDF</button></div></div><button onclick="downloadAgreement()">Download agreement PDF</button></div></main><aside class="panel right"><h2>Identity verification</h2><p class="sub">The owner notification records the verified guest's identity details and Didit session reference. View or export the sensitive document images and Didit PDF report from the secure Didit console, not an ordinary unencrypted email.</p></aside></div>
 </section>
 <section id="diditReturn" class="panel hidden"><h1>Return to your rental agreement</h1><p>Switch back to the ProHouse rental agreement tab, or reopen the original invitation from your email. You can continue there while ProHouse reviews any identity issues.</p></section>
-<section id="guest" class="hidden"><div class="grid"><main class="panel"><span class="status">PRIVATE GUEST INVITATION</span><h1>Review your rental agreement.</h1><p class="sub" id="guestDeadline"></p><div id="guestComplete" class="note success hidden">Your signature has been recorded. ProHouse will review your agreement before countersigning.</div><div class="paper" id="lockedSchedule"></div><div id="guestIdentity" class="hidden"><div id="guestPeriodBox" class="panel hidden" style="margin-top:16px"><label class="field">Select your agreement period (required)<select id="guestPeriod" onchange="guestPeriodChanged()"><option value="">Select period</option><option value="3 months">3 months</option><option value="6 months">6 months</option><option value="12 months">12 months</option></select></label><p id="guestPeriodEnd" class="tiny sub">Your end date will be calculated from the agreed start date.</p></div><h2 style="margin-top:25px">Your identity details</h2><div class="fields"><label class="field">Given name(s), exactly as on ID<input id="gGivenNames" autocomplete="given-name" required></label><label class="field">Family name, exactly as on ID<input id="gFamilyName" autocomplete="family-name" required></label><label class="field">Date of birth<input id="gDob" type="date" required></label><label class="field">Phone number<input id="gPhone" type="tel" autocomplete="tel" required></label><label class="field">Email address (read-only)<input id="gEmail" readonly></label></div><label class="clause"><input type="checkbox" id="diditConsent"> <span>I agree to the Didit ID and selfie check.</span></label><details class="tiny sub"><summary>About the Didit check</summary><p>Didit uses your ID and selfie for face matching and liveness checks. Read the <a href="https://didit.me/terms/privacy-policy/" target="_blank" rel="noopener noreferrer">Didit privacy policy</a>.</p></details><div class="row actions"><button class="dark" id="diditButton" onclick="startDidit()">Verify my identity with Didit</button><span class="tiny sub">Verification status updates automatically</span><span id="diditStatus" class="status" role="status">Not started</span></div><button id="checkDiditBtn" type="button" class="hidden" onclick="checkDidit()">Check Didit result</button><div id="diditError" class="note hidden" role="alert" style="margin-top:10px;white-space:pre-wrap"></div><div id="diditOptions" class="panel hidden" style="margin-top:14px"><h3 style="margin-top:0">Continue identity verification</h3><p class="sub">Tap the button to complete your check on this device. Didit will return you to this agreement.</p><a id="diditSecureLink" class="primary" referrerpolicy="no-referrer" href="#" style="display:inline-block;padding:12px 16px;border-radius:10px;background:#172c22;color:white;text-decoration:none;font-weight:700">Open Didit verification</a><details style="margin-top:14px"><summary>Use a different device</summary><p class="sub">Scan this private QR code with that device. After you finish, switch back to your agreement on this device.</p><div id="diditQr" style="display:flex;justify-content:center;padding:14px;background:#fff;border:1px solid #dce5de;border-radius:12px;width:max-content;max-width:100%;margin:12px 0"></div></details></div></div><h2 id="guestTermsHeading" tabindex="-1">Agreement terms</h2><div class="paper scroll" id="guestTerms"></div><div id="guestSigning" class="hidden"><div class="panel" style="margin-top:18px;background:#f8faf5"><h3 style="margin-top:0">Payment acknowledgment before signing</h3><div class="paper" id="paymentNotice"></div><label class="clause"><input type="checkbox" id="paymentAcknowledged" required><span>I acknowledge the payment deadlines, lawful bond and cleaning-charge limits, possible bank-transfer delays, and that cleared funds or statutory bond lodgement must be confirmed before move-in. I understand an executed agreement is not automatically void solely because funds are delayed.</span></label></div><label class="clause"><input type="checkbox" id="guestConsent"><span>I have read and agree to the terms shown above and agree to sign electronically.</span></label><h3>Sign below</h3><canvas id="guestCanvas" class="sig" width="800" height="170"></canvas><div class="row actions"><button onclick="clearCanvas('guestCanvas')">Clear</button><button id="guestSignBtn" class="primary" onclick="guestSign()" disabled>Sign agreement</button></div></div></main><aside id="guestNextSteps" class="panel right hidden"><h2>What happens next?</h2><p class="sub"><b>1.</b> Enter your legal details.<br><b>2.</b> Verify your ID with Didit.<br><b>3.</b> Review and sign.<br><b>4.</b> ProHouse reviews and countersigns.<br><b>5.</b> Both parties receive the final PDF.</p><p class="tiny dim">Your weekly rent and the agreement's terms cannot be changed from this guest link. To request changes, contact hi@prohouse.com.au.</p></aside></div></section>
+<section id="guest" class="hidden"><div class="grid"><main class="panel"><span class="status">PRIVATE GUEST INVITATION</span><h1>Review your rental agreement.</h1><p class="sub" id="guestDeadline"></p><div id="guestComplete" class="note success hidden">Your signature has been recorded. ProHouse will review your agreement before countersigning.</div><div class="paper" id="lockedSchedule"></div><div id="guestProgress"></div><button id="refreshGuestProgress" type="button" class="hidden" onclick="guestLoad()">Refresh progress</button><div id="guestIdentity" class="hidden"><section id="guestApplication" class="hidden">
+<h2 id="guestApplicationHeading" tabindex="-1">Your rental application</h2>
+<p id="joiningApplicant" class="sub hidden"></p>
+<label id="applicantCountField" class="field">How many applicants will sign this agreement?<select id="applicantCount" onchange="applicationFieldsChanged(true)"><option value="">Select</option><option value="1">1 applicant</option><option value="2">2 applicants</option></select></label>
+<label id="secondEmailField" class="field hidden">Applicant 2’s email<input id="secondApplicantEmail" type="email" autocomplete="off" maxlength="254" onchange="applicationFieldsChanged(true)"></label>
+<div id="employmentFields" class="fields hidden">
+<label class="field">Employment status<select id="employmentStatus"><option value="">Select</option><option>Employed</option><option>Self-employed</option><option>Student</option><option>Retired</option><option>Other or not currently employed</option></select></label>
+<label class="field">Main source of income<input id="incomeSource" maxlength="160" placeholder="For example, wages or self-employment"></label>
+<label class="field wide">Payslip or other proof you can pay the rent<input id="incomeProof" type="file" accept="application/pdf,image/jpeg,image/png"><span class="tiny">PDF, JPEG or PNG up to 5 MB. You can redact unrelated details. ProHouse reviews your file privately.</span></label>
+</div></section><div id="guestPeriodBox" class="panel hidden" style="margin-top:16px"><label class="field">Select your agreement period (required)<select id="guestPeriod" onchange="guestPeriodChanged()"><option value="">Select period</option><option value="3 months">3 months</option><option value="6 months">6 months</option><option value="12 months">12 months</option></select></label><p id="guestPeriodEnd" class="tiny sub">Your end date will be calculated from the agreed start date.</p></div><h2 style="margin-top:25px">Your identity details</h2><div class="fields"><label class="field">Given name(s), exactly as on ID<input id="gGivenNames" autocomplete="given-name" required></label><label class="field">Family name, exactly as on ID<input id="gFamilyName" autocomplete="family-name" required></label><label class="field">Date of birth<input id="gDob" type="date" required></label><label class="field">Phone number<input id="gPhone" type="tel" autocomplete="tel" required></label><label class="field">Email address (read-only)<input id="gEmail" readonly></label></div><label class="clause"><input type="checkbox" id="diditConsent"> <span>I agree to the Didit ID and selfie check.</span></label><details class="tiny sub"><summary>About the Didit check</summary><p>Didit uses your ID and selfie for face matching and liveness checks. Read the <a href="https://didit.me/terms/privacy-policy/" target="_blank" rel="noopener noreferrer">Didit privacy policy</a>.</p></details><div class="row actions"><button class="dark" id="diditButton" onclick="startDidit()">Verify my identity with Didit</button><span class="tiny sub">Verification status updates automatically</span><span id="diditStatus" class="status" role="status">Not started</span></div><button id="checkDiditBtn" type="button" class="hidden" onclick="checkDidit()">Check Didit result</button><div id="diditError" class="note hidden" role="alert" style="margin-top:10px;white-space:pre-wrap"></div><div id="diditOptions" class="panel hidden" style="margin-top:14px"><h3 style="margin-top:0">Continue identity verification</h3><p class="sub">Tap the button to complete your check on this device. Didit will return you to this agreement.</p><a id="diditSecureLink" class="primary" referrerpolicy="no-referrer" href="#" style="display:inline-block;padding:12px 16px;border-radius:10px;background:#172c22;color:white;text-decoration:none;font-weight:700">Open Didit verification</a><details style="margin-top:14px"><summary>Use a different device</summary><p class="sub">Scan this private QR code with that device. After you finish, switch back to your agreement on this device.</p><div id="diditQr" style="display:flex;justify-content:center;padding:14px;background:#fff;border:1px solid #dce5de;border-radius:12px;width:max-content;max-width:100%;margin:12px 0"></div></details></div></div><h2 id="guestTermsHeading" tabindex="-1">Agreement terms</h2><div class="paper scroll" id="guestTerms"></div><div id="guestSigning" class="hidden"><div class="panel" style="margin-top:18px;background:#f8faf5"><h3 style="margin-top:0">Payment acknowledgment before signing</h3><div class="paper" id="paymentNotice"></div><label class="clause"><input type="checkbox" id="paymentAcknowledged" required><span>I acknowledge the payment deadlines, lawful bond and cleaning-charge limits, possible bank-transfer delays, and that cleared funds or statutory bond lodgement must be confirmed before move-in. I understand an executed agreement is not automatically void solely because funds are delayed.</span></label></div><label class="clause"><input type="checkbox" id="guestConsent"><span>I have read and agree to the terms shown above and agree to sign electronically.</span></label><h3>Sign below</h3><canvas id="guestCanvas" class="sig" width="800" height="170"></canvas><div class="row actions"><button onclick="clearCanvas('guestCanvas')">Clear</button><button id="guestSignBtn" class="primary" onclick="guestSign()" disabled>Sign agreement</button></div></div></main><aside id="guestNextSteps" class="panel right hidden"><h2>What happens next?</h2><p class="sub"><b>1.</b> Enter your legal details.<br><b>2.</b> Verify your ID with Didit.<br><b>3.</b> Review and sign.<br><b>4.</b> ProHouse reviews and countersigns.<br><b>5.</b> Both parties receive the final PDF.</p><p class="tiny dim">Your weekly rent and the agreement's terms cannot be changed from this guest link. To request changes, contact hi@prohouse.com.au.</p></aside></div></section>
 </div><script src="/assets/qrcode.min.js"></script><script>
 'use strict';
 const API='/api/rental-v2/', STORE_OWNER='prohouseRentalOwner',STORE_GUEST='prohouseRentalGuest';
@@ -19,7 +28,7 @@ let diditPoller=null,diditChecking=false;
 const defs=[['property','Full property address','text','Unit, street, suburb, NSW/VIC, postcode'],['area','Rented room / area','text','e.g. Master bedroom, ensuite'],['noaccess','No-access areas','text','Other bedrooms, garage'],['rent','Weekly rent (AUD)','number','450'],['frequency','Rent payable','select','Fortnightly|Every 4 weeks|Calendar monthly'],['start','Start date','date',''],['period','Agreement period','select','Guest chooses|3 months|6 months|12 months'],['end','End date (automatically calculated)','date',''],['bond','Refundable cleaning bond (AUD)','number','0'],['holding','Refundable holding fund (AUD, defaults to 4 × weekly rent; editable)','number','0'],['internet','Internet','text','$30 per calendar month'],['utilities','Electricity / gas / water','text','Equally shared'],['payid','PayID','text','hi@prohouse.com.au'],['bank','Bank BSB and account','text','067 873 - 1998 7232'],['provider','Provider legal name','text','Cu Hoang Ngoc Nguyen trading as ProHouse'],['owneremail','Provider email','email','hi@prohouse.com.au'],['guestemail','Guest email / invitation recipient','email',''],['guestname','Guest legal name (optional; must match ID)','text','']];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function alertMsg(message,error=false){$('alerts').innerHTML=`<div class="note ${error?'':'success'}">${esc(message)}</div>`;window.scrollTo(0,0)}
-async function request(path,{method='GET',body,auth}={}){const t=auth===undefined?sessionStorage.getItem(STORE_OWNER):auth;const r=await fetch(API+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(t?{Authorization:'Bearer '+t}:{})},...(body?{body:JSON.stringify(body)}:{})});let j;try{j=await r.json()}catch{throw Error('Server did not return a valid response.')}if(!r.ok)throw Error(j.message||'Server error');return j}
+async function request(path,{method='GET',body,auth,form}={}){const t=auth===undefined?sessionStorage.getItem(STORE_OWNER):auth;const r=await fetch(API+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(t?{Authorization:'Bearer '+t}:{})},...(form?{body:form}:body?{body:JSON.stringify(body)}:{})});let j;try{j=await r.json()}catch{throw Error('Server did not return a valid response.')}if(!r.ok)throw Error(j.message||'Server error');return j}
 async function start(){
  const fragment=location.hash;
  if(fragment.startsWith('#owner-password=')){
@@ -50,7 +59,7 @@ async function start(){
  }
  if(sessionStorage.getItem(STORE_GUEST)){
   await guestLoad();
-  if(diditReturn&&current?.status==='sent')$('guestTermsHeading').focus();
+  if(diditReturn&&current?.status==='sent')$(current.applicationRequired?'guestApplicationHeading':'guestTermsHeading').focus();
   return;
  }
  if(diditReturn){
@@ -199,6 +208,32 @@ async function openAgreement(id){
   $('selectedDetails').innerHTML=`<p><b>Status:</b> ${esc(current.status)}</p><p><b>Guest:</b> ${esc(current.guestName||'Awaiting details')} · ${esc(current.guestEmail)}</p><p><b>Guest DOB:</b> ${esc(current.guestDob||'Not supplied')}</p><p><b>Phone:</b> ${esc(current.guestPhone||'Not supplied')}</p><p><b>Didit:</b> ${esc(current.identityStatus||'Not started')} · ${esc(current.diditSessionId||'')}</p><p><b>Verified name:</b> ${esc(current.verifiedName||'Not verified')}</p><p><b>Property:</b> ${esc(current.schedule.property)}</p><p><b>Weekly rent:</b> $${esc(current.schedule.rent)}</p><p><b>Guest signed:</b> ${esc(current.guestSignedAt||'Pending')}</p>`;
   const unsigned=['draft','sent','expired'].includes(current.status);
   const {approval,fingerprint,sendingEnabled}=r.compliance;
+  const applications=r.applications||[];
+  const ownerProgress=$('ownerApplicationProgress');
+  ownerProgress.innerHTML=applications.length?progressMarkup(r.progress):'';
+  for(const [index,application] of applications.entries()){
+   if(!application.submittedAt)continue;
+   const applicant=document.createElement('div');
+   applicant.className='paper';
+   applicant.textContent='Applicant '+(index+1)+' · '+application.employment+' · '+application.incomeSource+' ';
+   const download=document.createElement('button');
+   download.type='button';download.textContent='Download income evidence';
+   download.onclick=()=>downloadIncomeEvidence(application.id);
+   applicant.append(download);ownerProgress.append(applicant);
+  }
+  if(r.second){
+   const identity=document.createElement('p');
+   identity.textContent='Applicant 2 identity status: '+(r.second.identityStatus||'Not started');
+   ownerProgress.append(identity);
+   if(!r.second.guestSignedAt&&approval&&sendingEnabled){
+    const retry=document.createElement('button');
+    retry.type='button';retry.textContent='Resend applicant 2 invitation';
+    retry.onclick=()=>resendSecondInvitation(id);
+    ownerProgress.append(retry);
+   }
+  }
+  $('reviewApplicants').classList.toggle('hidden',!applications.length);
+  $('applicationsReviewed').checked=false;
   const review=$('complianceReview');
   review.classList.toggle('hidden',current.status==='completed');
   if(approval){
@@ -224,7 +259,7 @@ async function openAgreement(id){
   if(approval&&sendingEnabled&&current.status==='draft')
    review.insertAdjacentHTML('beforeend','<button onclick="sendInvitation()">Send 24-hour invitation</button>');
   $('editUnsignedBtn').classList.toggle('hidden',!unsigned);
-  $('providerSignBox').classList.toggle('hidden',current.status!=='guest_signed'||!approval||!sendingEnabled);
+  $('providerSignBox').classList.toggle('hidden',current.status!=='guest_signed'||!approval||!sendingEnabled||!!r.second&&!r.second.guestSignedAt);
   if(approval&&sendingEnabled&&['sent','expired'].includes(current.status))
    $('selectedDetails').insertAdjacentHTML('beforeend','<button onclick="resendInvitation()">Resend 24-hour invitation</button>');
   setupCanvas('ownerCanvas');
@@ -241,14 +276,63 @@ async function recordApproval(id,fingerprint,reference,reviewedBeforeSigning){
 }
 async function resendInvitation(){try{const r=await request('owner/resend',{method:'POST',body:{agreementId:current.id}});alertMsg('New invitation sent, expiring '+r.deadlineAt);await openAgreement(current.id);await refreshAgreements()}catch(e){alertMsg(e.message,true)}}
 async function downloadAgreement(){try{const r=await fetch(API+'owner/pdf?id='+encodeURIComponent(current.id),{headers:{Authorization:'Bearer '+sessionStorage.getItem(STORE_OWNER)}});if(!r.ok)throw Error('PDF could not be downloaded.');const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='ProHouse-Rental-'+current.id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}catch(e){alertMsg(e.message,true)}}
-async function providerSign(){try{if(!$('providerConsent').checked||!signatures.ownerCanvas)throw Error('Sign and confirm the agreement.');await request('owner/sign',{method:'POST',body:{agreementId:current.id,signature:$('ownerCanvas').toDataURL('image/png'),consent:true}});alertMsg('Signed. The final PDF has been emailed to both parties.');await openAgreement(current.id);await refreshAgreements()}catch(e){alertMsg(e.message,true)}}
+async function providerSign(){try{if(!$('providerConsent').checked||!signatures.ownerCanvas)throw Error('Sign and confirm the agreement.');const result=await request('owner/sign',{method:'POST',body:{agreementId:current.id,signature:$('ownerCanvas').toDataURL('image/png'),consent:true,applicationsReviewed:$('applicationsReviewed').checked}});alertMsg(result.message);await openAgreement(current.id);await refreshAgreements()}catch(e){alertMsg(e.message,true)}}
 async function showPaymentNotice(s){const rent=Number(s.rent||0),holding=Number(s.holding||0),cleaning=Number(s.bond||0);$('paymentNotice').innerHTML=`<p><b>Within 24 hours after ProHouse countersigns:</b> Pay one week of rent in advance <b>AU${rent.toFixed(2)}</b>, credited towards rent.</p><p><b>Before move-in:</b> Arrange a refundable security/holding amount as specified in Schedule A (normally four weeks rent) <b>AU${holding.toFixed(2)}</b>, subject to the applicable legal bond cap and required bond lodgement process. A separately specified refundable cleaning amount <b>AU${cleaning.toFixed(2)}</b> applies only where lawful, and must not exceed the total security cap.</p><p><b>Bank processing:</b> Commonwealth Bank and other banks may delay new-payee payments. Some transfers are held up to 24 hours and others may take longer. Arrange payment early, use a different bank where suitable, or ask about depositing directly at a branch if available.</p><p><b>Cleared funds:</b> A screenshot or transfer confirmation is not proof that ProHouse has received payment. Keys and move-in access are provided only once lawful required payments are cleared or the relevant bond has been lodged and verified. Payment delays are handled under applicable law; they do not automatically invalidate a signed agreement.</p>`;}
+function progressMarkup(progress){
+ if(!progress)return '';
+ const first=progress.applicant1Signed?'Signed':'Awaiting signature';
+ const second={signed:'Signed',expired:'Invitation expired',invited:'Awaiting signature',delivery_pending:'Invitation pending'}[progress.applicant2];
+ return `<div class="note"><h3>Agreement progress</h3><p>Applicant 1 · ${first}</p>${second?`<p>Applicant 2 · ${second}</p>`:''}<p>ProHouse · ${progress.prohouseSigned?'Signed':'Awaiting review and signature'}</p></div>`;
+}
+async function resendSecondInvitation(id){
+ try{
+  await request('owner/resend-second',{method:'POST',body:{agreementId:id}});
+  await openAgreement(id);
+  alertMsg('Second invitation sent.');
+ }catch(e){alertMsg(e.message,true)}
+}
+async function downloadIncomeEvidence(id){
+ try{
+  const response=await fetch(API+'owner/income-proof?id='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+sessionStorage.getItem(STORE_OWNER)}});
+  if(!response.ok)throw Error('The income evidence is unavailable.');
+  const url=URL.createObjectURL(await response.blob()),link=document.createElement('a');
+  link.href=url;link.download=response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1]||'ProHouse-income-proof';
+  link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(e){alertMsg(e.message,true)}
+}
+function applicationFieldsChanged(save=false){
+ const count=Number($('applicantCount').value);
+ $('secondEmailField').classList.toggle('hidden',count!==2||current.applicantNumber===2);
+ $('employmentFields').classList.toggle('hidden',!verified);
+ if(save&&current.applicantNumber===1){
+  sessionStorage.setItem('rental-applicants:'+current.id,JSON.stringify({
+   count:$('applicantCount').value,email:count===2?$('secondApplicantEmail').value.trim():''
+  }));
+ }
+}
 async function guestLoad(){
  $('login').classList.add('hidden');
  $('guest').classList.add('hidden');
  try{
-  const {agreement:a,signingHold}=await request('guest/get',{auth:sessionStorage.getItem(STORE_GUEST)});
-  current=a;
+  const {agreement:a,signingHold,progress,applicationRequired,applicantNumber,firstApplicant}=await request('guest/get',{auth:sessionStorage.getItem(STORE_GUEST)});
+  current={...a,applicationRequired,applicantNumber};
+  $('guestProgress').innerHTML=applicationRequired?progressMarkup(progress):'';
+  $('refreshGuestProgress').classList.toggle('hidden',!applicationRequired||a.status==='sent'&&!signingHold||progress.prohouseSigned);
+  $('guestApplication').classList.toggle('hidden',!applicationRequired);
+  $('applicantCountField').classList.toggle('hidden',applicantNumber!==1);
+  $('joiningApplicant').textContent=firstApplicant?'You are applicant 2 on the agreement with '+firstApplicant+'.':'';
+  $('joiningApplicant').classList.toggle('hidden',!firstApplicant);
+  if(applicationRequired){
+   const key='rental-applicants:'+a.id;
+   if(a.status!=='sent')sessionStorage.removeItem(key);
+   else if(applicantNumber===1){
+    const saved=JSON.parse(sessionStorage.getItem(key)||'{}');
+    $('applicantCount').value=saved.count||'';
+    $('secondApplicantEmail').value=saved.email||'';
+   }
+   applicationFieldsChanged();
+  }
+  if(progress.prohouseSigned)$('guestComplete').textContent='ProHouse has countersigned. Check your email for the completed agreement.';
   const canSign=a.status==='sent'&&!signingHold;
   const choosePeriod=a.schedule.period==='Guest chooses';
   const term=choosePeriod?(canSign?'Select an agreement period below':'Period to be selected by the guest'):a.schedule.start+' to '+a.schedule.end+' ('+a.schedule.period+')';
@@ -280,6 +364,8 @@ async function startDidit(){
  const previousStatus=$('diditStatus').textContent;
  errorBox.classList.add('hidden');errorBox.textContent='';
  if(!current?.diditCanResume){
+  if(current?.applicationRequired&&current.applicantNumber===1&&!$('applicantCount').value)throw Error('Select how many applicants will sign.');
+  if(current?.applicationRequired&&current.applicantNumber===1&&$('applicantCount').value==='2'&&(!$('secondApplicantEmail').value||!$('secondApplicantEmail').checkValidity()))throw Error('Enter applicant 2’s email address.');
   const missing=[
    ['gGivenNames','Enter your given name(s) as shown on your ID.'],
    ['gFamilyName','Enter your family name as shown on your ID.'],
@@ -296,6 +382,7 @@ async function startDidit(){
   }
  }
  try{
+  if(current?.applicationRequired)applicationFieldsChanged(true);
   button.disabled=true;button.textContent='Connecting to Didit…';$('diditStatus').textContent='Preparing verification';
   // Do not open any blank tabs. Present a real link and QR after the server succeeds.
   const body={givenNames:$('gGivenNames').value.trim(),familyName:$('gFamilyName').value.trim(),dob:$('gDob').value,phone:$('gPhone').value,consent:true};
@@ -334,6 +421,7 @@ async function checkDidit(){
   $('diditStatus').textContent=r.status;
   verified=!!r.maySign;
   $('guestSignBtn').disabled=!verified;
+  if(current.applicationRequired)applicationFieldsChanged();
   if(r.approved){$('diditStatus').textContent='Approved. You can sign now.';stopDiditAutoCheck();return}
   if(r.needsReview){$('diditStatus').textContent='ProHouse needs to review your identity check. You can sign now.';stopDiditAutoCheck();return}
  }catch(e){$('diditStatus').textContent='Checking automatically. '+e.message}
@@ -349,7 +437,33 @@ function startDiditAutoCheck(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&diditPoller!==null)checkDidit()});
 window.addEventListener('focus',()=>{if(diditPoller!==null)checkDidit()});
-async function guestSign(){try{if(!verified||!$('guestConsent').checked||!$('paymentAcknowledged').checked||!signatures.guestCanvas)throw Error('Complete verification, read and sign first.');if(current.schedule.period==='Guest chooses'&&!$('guestPeriod').value)throw Error('Choose an agreement period before signing.');const result=await request('guest/sign',{method:'POST',body:{signature:$('guestCanvas').toDataURL('image/png'),consent:true,paymentAcknowledged:true,period:current.schedule.period==='Guest chooses'?$('guestPeriod').value:current.schedule.period},auth:sessionStorage.getItem(STORE_GUEST)});stopDiditAutoCheck();disableGuest();$('guestComplete').classList.remove('hidden');$('checkDiditBtn').classList.add('hidden');alertMsg(result.identityReviewRequired?'Signature saved. ProHouse will review your identity check before countersigning.':'Signature saved. ProHouse will review the agreement before countersigning.')}catch(e){alertMsg(e.message,true)}}
+async function guestSign(){
+ try{
+  if(!verified||!$('guestConsent').checked||!$('paymentAcknowledged').checked||!signatures.guestCanvas)
+   throw Error('Complete verification, read and sign first.');
+  const period=current.schedule.period==='Guest chooses'?$('guestPeriod').value:current.schedule.period;
+  if(!period)throw Error('Choose an agreement period before signing.');
+  const body={signature:$('guestCanvas').toDataURL('image/png'),consent:true,paymentAcknowledged:true,period};
+  const options={method:'POST',auth:sessionStorage.getItem(STORE_GUEST)};
+  if(current.applicationRequired){
+   const employment=$('employmentStatus').value,incomeSource=$('incomeSource').value.trim(),proof=$('incomeProof').files[0];
+   const applicantCount=Number($('applicantCount').value);
+   const secondEmail=$('secondApplicantEmail').value.trim();
+   if(current.applicantNumber===1&&(!applicantCount||(applicantCount===2&&(!secondEmail||!$('secondApplicantEmail').checkValidity()))))
+    throw Error('Confirm the number of applicants and enter applicant 2’s email if needed.');
+   if(!employment||!incomeSource||!proof||proof.size>5*1024*1024)
+    throw Error('Enter your employment and income details and attach proof of income up to 5 MB.');
+   const form=new FormData();
+   form.append('agreement',JSON.stringify({...body,employment,incomeSource,applicantCount,secondEmail}));
+   form.append('incomeProof',proof);
+   options.form=form;
+  }else options.body=body;
+  const result=await request('guest/sign',options);
+  stopDiditAutoCheck();
+  await guestLoad();
+  alertMsg(result.identityReviewRequired?'Signature saved. ProHouse will review your identity check before countersigning.':'Signature saved.');
+ }catch(e){alertMsg(e.message,true)}
+}
 function setupCanvas(id){const c=$(id);if(c.dataset.ready)return;c.dataset.ready='1';const context=c.getContext('2d');context.lineWidth=2.5;context.lineCap='round';context.strokeStyle='#17241b';let active=false;c.addEventListener('pointerdown',e=>{active=true;c.setPointerCapture(e.pointerId);const r=c.getBoundingClientRect();context.beginPath();context.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height)});c.addEventListener('pointermove',e=>{if(!active)return;const r=c.getBoundingClientRect();context.lineTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);context.stroke();signatures[id]=true});c.addEventListener('pointerup',()=>active=false)}
 function clearCanvas(id){const c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height);signatures[id]=false}
 start();
