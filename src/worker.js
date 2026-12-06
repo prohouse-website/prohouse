@@ -1,7 +1,7 @@
 import {checkGuestInbox} from './guest-automation.js';
 import { guestMessages } from './guest-messages.js';
 import { onRequestPost } from './survey.js';
-import { rentalV2 } from './rental-v2.js';
+import { rentalV2, checkRentalIdentityReviews } from './rental-v2.js';
 import rentalPage from '../public/operations/rental/index.html';
 import { generateMutualLeaseDraft } from './longstay-lease.js';
 import { prepareLease,leaseTemplateStatus,packetForAdmin,tenantPacket,leaseDocument,sendLease,tenantSign,tenantReportPayment,verifyLeasePayment,verifyPostSigningFunds,requestProviderOtp,signProvider,checkLeaseDeadlines } from './longstay-signing.js';
@@ -120,6 +120,7 @@ export default {
   async scheduled(_event, env, ctx) {
     if (_event.cron === "*/5 * * * *") {
       ctx.waitUntil(checkGuestInbox(env));
+      ctx.waitUntil(checkRentalIdentityReviews(env).catch(e=>console.warn('Rental identity review sweep failed',e?.message)));
       return;
     }
     ctx.waitUntil(checkLeaseDeadlines(env).catch(e=>console.error('Lease expiry check failed',e?.message)));
