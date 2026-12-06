@@ -118,8 +118,9 @@ async function complianceReview(env,row,fingerprint=undefined){
  return lookup(await reviewFingerprint(row,{...schedule,period:'Guest chooses',end:''}));
 }
 
+const canResumeDidit=row=>!!row.identity_session_id&&/^https:\/\/verify\.didit\.me\//.test(row.identity_verification_url||'');
 function safe(row,admin=false){
- const obj={id:row.id,status:row.status,clauses:JSON.parse(row.clauses_json),schedule:JSON.parse(row.schedule_json),guestEmail:row.guest_email,guestName:row.guest_full_name||null,sentAt:row.sent_at,deadlineAt:row.deadline_at,guestSignedAt:row.guest_signed_at,providerSignedAt:row.provider_signed_at,identityStatus:row.identity_status,diditStarted:!!row.identity_session_id};
+ const obj={id:row.id,status:row.status,clauses:JSON.parse(row.clauses_json),schedule:JSON.parse(row.schedule_json),guestEmail:row.guest_email,guestName:row.guest_full_name||null,sentAt:row.sent_at,deadlineAt:row.deadline_at,guestSignedAt:row.guest_signed_at,providerSignedAt:row.provider_signed_at,identityStatus:row.identity_status,diditStarted:!!row.identity_session_id,diditCanResume:canResumeDidit(row)};
  if(admin){obj.guestName=row.guest_full_name;obj.guestDob=row.guest_dob;obj.guestPhone=row.guest_phone;obj.verifiedName=row.verified_name;obj.verifiedDob=row.verified_dob;obj.identityCheckedAt=row.identity_checked_at;obj.diditSessionId=row.identity_session_id;}
  return obj;
 }
@@ -586,23 +587,25 @@ export async function rentalV2(req,env){
   if(path==='guest/get'&&req.method==='GET'){
    const r=await guest(req,env);if(!r)return reply(404,'Invitation not found.');
    if(checkExpiry(r))return reply(410,'Invitation expired. Ask ProHouse to send a new agreement.');
-   if(r.status==='sent'&&(!sendingEnabled(env)||!await complianceReview(env,r)))return reply(409,'Ask ProHouse to confirm compliance approval for this invitation.');
+   if(r.status==='sent'&&!sendingEnabled(env))return reply(409,'Guest invitations are disabled in this preview.');
+   if(r.status==='sent'&&!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval for this invitation.');
    return reply(200,'Agreement',{agreement:safe(r)});
   }
   if(path==='guest/identity/start'&&req.method==='POST'){
    if(!isOwnOrigin(req))return reply(403,'Origin not allowed.');
    const r=await guest(req,env);if(!r||r.status!=='sent'||checkExpiry(r))return reply(409,'Invitation is not active.');
-   if(!sendingEnabled(env)||!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval before verifying your identity.');
+   if(!sendingEnabled(env))return reply(409,'Identity verification is turned off in this preview.');
+   if(!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval before verifying your identity.');
+   // Reuse the guest's existing private Didit link when they return to the portal.
+   // Legacy sessions saved only the ID. A fresh link replaces that unusable session.
+   if(canResumeDidit(r)){
+    return reply(200,'Resume your Didit verification',{verificationUrl:r.identity_verification_url,resumed:true});
+   }
    if(!env.DIDIT_API_KEY||!env.DIDIT_WORKFLOW_ID)return reply(503,'Didit is not configured.');
    if(!await throttle(req,env,'didit'))return reply(429,'Please try again shortly.');
    const b=await apiBody(req),givenNames=clean(b.givenNames,100),familyName=clean(b.familyName,100),name=givenNames&&familyName?clean(givenNames+' '+familyName,140):'',dob=clean(b.dob,20),phone=clean(b.phone,45);
    if(!givenNames||!familyName||name.length<3||!/^\d{4}-\d\d-\d\d$/.test(dob)||phone.length<7||b.consent!==true)return reply(400,'Complete given name(s), family name, DOB, phone and Didit consent.');
    if(r.guest_full_name&&!namesEqual(r.guest_full_name,name))return reply(409,'The name on your ID does not match the name ProHouse entered. Ask ProHouse to correct your agreement before verifying.');
-   // Reuse the guest's existing private Didit link when they return to the portal.
-   // Legacy sessions saved only the ID. A fresh link replaces that unusable session.
-   if(r.identity_session_id&&r.identity_verification_url&&/^https:\/\/verify\.didit\.me\//.test(r.identity_verification_url)){
-    return reply(200,'Resume your Didit verification',{verificationUrl:r.identity_verification_url,resumed:true});
-   }
    const result=await didit(env,'session/',{workflow_id:env.DIDIT_WORKFLOW_ID,vendor_data:r.id,callback:APP_ORIGIN(req)+'/operations/rental/?didit=return'});
    const rawVerificationUrl=String(result.url||result.verification_url||result.session_url||'').trim();
    const verificationUrl=rawVerificationUrl.startsWith('verify.didit.me/')?'https://'+rawVerificationUrl:rawVerificationUrl;
@@ -613,7 +616,8 @@ export async function rentalV2(req,env){
   }
   if(path==='guest/identity/status'&&req.method==='POST'){
    const r=await guest(req,env);if(!r||r.status!=='sent'||checkExpiry(r))return reply(409,'Invitation is not active.');
-   if(!sendingEnabled(env)||!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval before verifying your identity.');
+   if(!sendingEnabled(env))return reply(409,'Identity verification is turned off in this preview.');
+   if(!await complianceReview(env,r))return reply(409,'Ask ProHouse to confirm compliance approval before verifying your identity.');
    if(!r.identity_session_id)return reply(400,'Start verification first.');
    const result=normalizeDidit(await didit(env,'session/'+encodeURIComponent(r.identity_session_id)+'/decision/'));
    const outcome=identityOutcome(result,r.guest_full_name,r.guest_dob);

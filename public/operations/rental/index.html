@@ -231,35 +231,47 @@ async function resendInvitation(){try{const r=await request('owner/resend',{meth
 async function downloadAgreement(){try{const r=await fetch(API+'owner/pdf?id='+encodeURIComponent(current.id),{headers:{Authorization:'Bearer '+sessionStorage.getItem(STORE_OWNER)}});if(!r.ok)throw Error('PDF could not be downloaded.');const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='ProHouse-Rental-'+current.id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}catch(e){alertMsg(e.message,true)}}
 async function providerSign(){try{if(!$('providerConsent').checked||!signatures.ownerCanvas)throw Error('Sign and confirm the agreement.');await request('owner/sign',{method:'POST',body:{agreementId:current.id,signature:$('ownerCanvas').toDataURL('image/png'),consent:true}});alertMsg('Signed. The final PDF has been emailed to both parties.');await openAgreement(current.id);await refreshAgreements()}catch(e){alertMsg(e.message,true)}}
 async function showPaymentNotice(s){const rent=Number(s.rent||0),holding=Number(s.holding||0),cleaning=Number(s.bond||0);$('paymentNotice').innerHTML=`<p><b>Within 24 hours after ProHouse countersigns:</b> Pay one week of rent in advance <b>AU${rent.toFixed(2)}</b>, credited towards rent.</p><p><b>Before move-in:</b> Arrange a refundable security/holding amount as specified in Schedule A (normally four weeks rent) <b>AU${holding.toFixed(2)}</b>, subject to the applicable legal bond cap and required bond lodgement process. A separately specified refundable cleaning amount <b>AU${cleaning.toFixed(2)}</b> applies only where lawful, and must not exceed the total security cap.</p><p><b>Bank processing:</b> Commonwealth Bank and other banks may delay new-payee payments. Some transfers are held up to 24 hours and others may take longer. Arrange payment early, use a different bank where suitable, or ask about depositing directly at a branch if available.</p><p><b>Cleared funds:</b> A screenshot or transfer confirmation is not proof that ProHouse has received payment. Keys and move-in access are provided only once lawful required payments are cleared or the relevant bond has been lodged and verified. Payment delays are handled under applicable law; they do not automatically invalidate a signed agreement.</p>`;}
-async function guestLoad(){$('login').classList.add('hidden');$('guest').classList.remove('hidden');try{const r=await request('guest/get',{auth:sessionStorage.getItem(STORE_GUEST)});const a=r.agreement;current=a;$('guestDeadline').textContent='Complete by: '+new Date(a.deadlineAt).toLocaleString('en-AU',{dateStyle:'full',timeStyle:'short'});$('lockedSchedule').innerHTML=`<h2>$${esc(a.schedule.rent)} / week</h2><p>${esc(a.schedule.property)} · ${esc(a.schedule.area)}</p><p><b>Term:</b> <span data-term>${esc(a.schedule.period==='Guest chooses'?'Select an agreement period below':a.schedule.start+' to '+a.schedule.end+' ('+a.schedule.period+')')}</span></p><p><b>Payable:</b> ${esc(a.schedule.frequency)}</p>`;$('guestPeriodBox').classList.toggle('hidden',a.schedule.period!=='Guest chooses');showPaymentNotice(a.schedule);if(a.guestName)$('lockedSchedule').insertAdjacentHTML('beforeend','<p><b>Guest legal name:</b> '+esc(a.guestName)+'</p>');$('gEmail').value=a.guestEmail;$('guestTerms').innerHTML=termsMarkup(a.clauses);$('diditStatus').textContent=a.identityStatus||'Not started';if(a.status!=='sent'){disableGuest();$('guestComplete').classList.remove('hidden')}else if(a.diditStarted){startDiditAutoCheck();}setupCanvas('guestCanvas')}catch(e){alertMsg(e.message,true)}}
+async function guestLoad(){$('login').classList.add('hidden');$('guest').classList.remove('hidden');try{const r=await request('guest/get',{auth:sessionStorage.getItem(STORE_GUEST)});const a=r.agreement;current=a;$('guestDeadline').textContent='Complete by: '+new Date(a.deadlineAt).toLocaleString('en-AU',{dateStyle:'full',timeStyle:'short'});$('lockedSchedule').innerHTML=`<h2>$${esc(a.schedule.rent)} / week</h2><p>${esc(a.schedule.property)} · ${esc(a.schedule.area)}</p><p><b>Term:</b> <span data-term>${esc(a.schedule.period==='Guest chooses'?'Select an agreement period below':a.schedule.start+' to '+a.schedule.end+' ('+a.schedule.period+')')}</span></p><p><b>Payable:</b> ${esc(a.schedule.frequency)}</p>`;$('guestPeriodBox').classList.toggle('hidden',a.schedule.period!=='Guest chooses');showPaymentNotice(a.schedule);if(a.guestName)$('lockedSchedule').insertAdjacentHTML('beforeend','<p><b>Guest legal name:</b> '+esc(a.guestName)+'</p>');$('gEmail').value=a.guestEmail;$('guestTerms').innerHTML=termsMarkup(a.clauses);$('diditStatus').textContent=a.identityStatus||'Not started';if(a.status!=='sent'){disableGuest();$('guestComplete').classList.remove('hidden')}else if(a.diditStarted){if(a.diditCanResume)$('diditButton').textContent='Resume Didit verification';startDiditAutoCheck();}setupCanvas('guestCanvas')}catch(e){alertMsg(e.message,true)}}
 function guestPeriodChanged(){const period=$('guestPeriod').value;const end=calculateEnd(current.schedule.start,period);$('guestPeriodEnd').textContent=end?'Your lease will end on '+end+'. This period will be included in the signed agreement.':'Select 3, 6 or 12 months before signing.';if($('lockedSchedule'))$('lockedSchedule').querySelector('[data-term]')?.replaceChildren(document.createTextNode(period?current.schedule.start+' to '+end+' ('+period+')':'Select an agreement period below'));}
 function disableGuest(){if($('guestPeriod'))$('guestPeriod').disabled=true;for(const id of ['gGivenNames','gFamilyName','gDob','gPhone','diditButton','guestSignBtn'])$(id).disabled=true}
 async function startDidit(){
  const button=$('diditButton'),options=$('diditOptions'),errorBox=$('diditError');
+ const previousStatus=$('diditStatus').textContent;
  errorBox.classList.add('hidden');errorBox.textContent='';
  try{
-  if(!$('diditConsent').checked)throw Error('Tick the Didit consent checkbox first.');
-  if(!$('gGivenNames').value.trim()||!$('gFamilyName').value.trim()||!$('gDob').value||!$('gPhone').value.trim())throw Error('Enter your given name(s), family name, date of birth and phone number first.');
+  if(!current?.diditCanResume){
+   if(!$('diditConsent').checked)throw Error('Tick the Didit consent checkbox first.');
+   if(!$('gGivenNames').value.trim()||!$('gFamilyName').value.trim()||!$('gDob').value||!$('gPhone').value.trim())throw Error('Enter your given name(s), family name, date of birth and phone number first.');
+  }
   button.disabled=true;button.textContent='Connecting to Didit…';$('diditStatus').textContent='Preparing verification';
   // Do not open any blank tabs. Present a real link and QR after the server succeeds.
   const body={givenNames:$('gGivenNames').value.trim(),familyName:$('gFamilyName').value.trim(),dob:$('gDob').value,phone:$('gPhone').value,consent:true};
   const r=await request('guest/identity/start',{method:'POST',body,auth:sessionStorage.getItem(STORE_GUEST)});
   const url=String(r.verificationUrl||'');
   if(!/^https:\/\/verify\.didit\.me\//.test(url))throw Error('Didit did not return a secure verification link.');
+  current.diditStarted=true;
+  current.diditCanResume=true;
   options.classList.remove('hidden');
   $('diditSecureLink').href=url;
   const qr=$('diditQr');qr.replaceChildren();
-  if(typeof QRCode==='function')new QRCode(qr,{text:url,width:208,height:208,correctLevel:QRCode.CorrectLevel.M});
-  else qr.textContent='QR code unavailable. Open the secure verification link below.';
+  try{
+   if(typeof QRCode==='function')new QRCode(qr,{text:url,width:208,height:208,correctLevel:QRCode.CorrectLevel.M});
+   else qr.textContent='Open the secure verification link below.';
+  }catch{
+   qr.textContent='Open the secure verification link below.';
+  }
   $('diditStatus').textContent='Ready: choose phone or browser';
   errorBox.classList.add('hidden');
   startDiditAutoCheck();
   options.scrollIntoView({behavior:'smooth',block:'center'});
  }catch(e){
-  $('diditStatus').textContent='Verification unavailable';
-  errorBox.textContent='Didit verification could not start. '+e.message+'\n\nThe issue is with the verification setup, not your browser. Please contact ProHouse if this continues.';
+  $('diditStatus').textContent=previousStatus;
+  errorBox.textContent=e.message;
   errorBox.classList.remove('hidden');errorBox.scrollIntoView({behavior:'smooth',block:'center'});
- }finally{button.disabled=false;button.textContent='Verify my identity with Didit'}
+ }finally{
+  button.disabled=false;
+  button.textContent=current?.diditCanResume?'Resume Didit verification':'Verify my identity with Didit';
+ }
 }
 async function checkDidit(){
  if(diditChecking||!current||current.status!=='sent'||document.hidden)return;
