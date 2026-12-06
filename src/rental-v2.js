@@ -56,7 +56,7 @@ function chosen(ids){
  const distinct=new Set(ids);
  const library=new Set(RENTAL_CLAUSES.map(c=>c.id));
  if(distinct.size!==ids.length||ids.some(x=>!library.has(x)))throw Error('Unknown or repeated clauses.');
- return RENTAL_CLAUSES.filter(c=>distinct.has(c.id)&&!c.heading).map(c=>({id:c.id,section:c.section,text:c.text,number:c.id}));
+ return RENTAL_CLAUSES.filter(c=>!c.heading).map(c=>({id:c.id,section:c.section,text:c.text,number:c.id,excluded:!distinct.has(c.id)}));
 }
 async function emailSend(env,to,subject,body,attachments=[],idempotencyKey){
  if(!env.RESEND_API_KEY)throw Error('RESEND_API_KEY missing.');
@@ -396,6 +396,7 @@ async function documentPDF(row,completed){
  paragraph('Allow time for bank processing, including possible holds on Commonwealth Bank first-time transfers. A payment receipt is not proof of cleared funds.');
  page();
  section('Agreed terms and conditions');
+ if(clauses.some(clause=>clause.excluded))paragraph('Crossed-out clauses are excluded and do not form part of this agreement.',{boldText:true});
  const names={'1':'Before rental period','2':'During rental period','3':'After rental period','4':'Special terms and conditions','5':'Termination and eviction'};
  const gap=22,colWidth=(C-gap)/2,termSize=8.05,termLeading=11.2;
  let col=0,last='',index=0,termY=y,termX=L;
@@ -411,33 +412,46 @@ async function documentPDF(row,completed){
   let ty=termY-13;for(const tline of lines){p.drawText(tline,{x:termX+7,y:ty,font:bold,size:8.2,color:charcoal});ty-=10}
   termY-=height+6;
  }
- function termText(t){
+ function drawClauseLine(text,x,y,font,size,excluded){
+  p.drawText(text,{x,y,font,size,color:charcoal});
+  if(excluded){
+   const mid=y+size*.3;
+   p.drawLine({start:{x,y:mid},end:{x:x+font.widthOfTextAtSize(text,size),y:mid},thickness:.65,color:charcoal});
+  }
+ }
+ function excludedLabel(){
+  termRoom(termLeading*2);
+  p.drawText('Excluded',{x:termX+3,y:termY,font:bold,size:termSize,color:charcoal});
+  termY-=termLeading;
+ }
+ function termText(t,excluded){
   for(const part of String(t).split('\n')){
    if(!part.trim()){termY-=3;continue;}
    const lines=wrap(safe(part),regular,termSize,colWidth-7);
    for(const lineText of lines){
     termRoom(termLeading);
-    p.drawText(lineText||' ',{x:termX+3,y:termY,font:regular,size:termSize,color:charcoal});
+    drawClauseLine(lineText||' ',termX+3,termY,regular,termSize,excluded);
     termY-=termLeading;
    }
   }
   termY-=7;
  }
- function breakClause(number){
+ function breakClause(number,excluded){
   // Render legacy or new clause 3.2.2 as a proper tiered panel; ignore pasted numbering.
   const intro='EARLY TERMINATION / BREAK LEASE';
   const note="At least 28 days' written notice, subject to applicable law.";
   const rows=[['Under 25% elapsed',"4 weeks' rent"],['25% to under 50%',"3 weeks' rent"],['50% to under 75%',"2 weeks' rent"],['75% or more',"1 week's rent"]];
-  const h=156;termRoom(h+8);
+  const h=156;termRoom(h+8+(excluded?termLeading:0));
+  if(excluded)excludedLabel();
   p.drawRectangle({x:termX,y:termY-h,width:colWidth,height:h,color:light,borderColor:line,borderWidth:.65});
   p.drawRectangle({x:termX,y:termY-26,width:colWidth,height:26,color:lime});
-  p.drawText(number+'. '+intro,{x:termX+7,y:termY-17,font:bold,size:8.1,color:charcoal});
+  drawClauseLine(number+'. '+intro,termX+7,termY-17,bold,8.1,excluded);
   let ty=termY-40;
   for(const t of wrap(note,regular,7.7,colWidth-14)){p.drawText(t,{x:termX+7,y:ty,font:regular,size:7.7,color:charcoal});ty-=10;}
   ty-=8;
   for(const [label,fee] of rows){
-   p.drawText(label,{x:termX+7,y:ty,font:regular,size:7.7,color:charcoal});
-   p.drawText(fee,{x:termX+colWidth-7-bold.widthOfTextAtSize(fee,7.7),y:ty,font:bold,size:7.7,color:charcoal});
+   drawClauseLine(label,termX+7,ty,regular,7.7,excluded);
+   drawClauseLine(fee,termX+colWidth-7-bold.widthOfTextAtSize(fee,7.7),ty,bold,7.7,excluded);
    ty-=19;
   }
   termY-=h+11;
@@ -447,8 +461,11 @@ async function documentPDF(row,completed){
   index++;
   // Existing snapshots used sequential numbering and keep it through execution.
   const number=c.number||index;
-  if(c.id==='3.2.2')breakClause(number);
-  else termText(number+'. '+c.text);
+  if(c.id==='3.2.2')breakClause(number,c.excluded);
+  else{
+   if(c.excluded)excludedLabel();
+   termText(number+'. '+c.text,c.excluded);
+  }
  }
  page();section('Signatures and identity verification');
  groupTitle('Execution record');
@@ -560,7 +577,7 @@ export async function rentalV2(req,env){
   if(path==='owner/create'&&req.method==='POST'){
    if(!await owner(req,env))return reply(403,'Sign in as ProHouse first.');
    const x=await apiBody(req),clauses=chosen(x.selectedIds),schedule=scanFields(x.schedule),to=clean(x.guestEmail).toLowerCase(),guestName=clean(x.guestName,140);
-   if(!email(to)||!clauses.length)return reply(400,'Guest email and at least one clause required.');
+   if(!email(to)||!clauses.some(clause=>!clause.excluded))return reply(400,'Guest email and at least one clause required.');
    const id=crypto.randomUUID(),timestamp=now();
    await db(env).prepare('INSERT INTO rental_v2_agreements (id,status,clauses_json,schedule_json,guest_email,guest_full_name,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)').bind(id,'draft',JSON.stringify(clauses),JSON.stringify(schedule),to,guestName||null,timestamp,timestamp).run();
    return reply(200,'Draft saved. Nothing has been sent.',{agreementId:id});
@@ -573,7 +590,7 @@ export async function rentalV2(req,env){
    if(!old||!['draft','sent','expired'].includes(old.status)||old.guest_signed_at)
     return reply(409,'A signed agreement cannot be edited. Create a new agreement instead.');
    const selected=chosen(b.selectedIds),schedule=scanFields(b.schedule),to=clean(b.guestEmail,254).toLowerCase(),guestName=clean(b.guestName,140);
-   if(!email(to)||!selected.length)return reply(400,'Guest email and at least one clause required.');
+   if(!email(to)||!selected.some(clause=>!clause.excluded))return reply(400,'Guest email and at least one clause required.');
    const stamp=now();
    // A revision is atomic with the change: a guest signing in the meantime makes the edit fail.
    const update=await db(env).prepare(
