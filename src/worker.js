@@ -1,6 +1,7 @@
 import {checkGuestInbox} from './guest-automation.js';
 import { guestMessages } from './guest-messages.js';
 import { onRequestPost } from './survey.js';
+import { cleanRentalIncomeProof } from './rental-applicants.js';
 import { rentalV2, checkRentalIdentityReviews } from './rental-v2.js';
 import rentalPage from '../public/operations/rental/index.html';
 import { generateMutualLeaseDraft } from './longstay-lease.js';
@@ -126,6 +127,7 @@ export default {
     ctx.waitUntil(checkLeaseDeadlines(env).catch(e=>console.error('Lease expiry check failed',e?.message)));
     ctx.waitUntil(checkTenantIdentityReviews(env).catch(e=>console.warn('Didit review alerts sweep failed',e?.message)));
     ctx.waitUntil(cleanupLongStayInvitations(env));
+    ctx.waitUntil(cleanRentalIncomeProof(env).catch(e=>console.warn('Rental proof cleanup failed',e?.name)));
     ctx.waitUntil(cleanupSignatureSessions(env).catch(e=>console.warn('Signature session cleanup failed',e?.message)));
     if(_event.cron==='0 * * * *')return;
     ctx.waitUntil(sendShareBillDailySummary(env).then(out=>{
