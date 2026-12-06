@@ -68,3 +68,10 @@ CREATE TABLE IF NOT EXISTS rental_v2_compliance (
  approved_at TEXT NOT NULL,
  PRIMARY KEY (agreement_id,fingerprint)
 );
+
+CREATE TABLE IF NOT EXISTS rental_v2_identity_alerts (
+ agreement_id TEXT NOT NULL REFERENCES rental_v2_agreements(id),
+ session_id TEXT NOT NULL,
+ sent_at TEXT NOT NULL,
+ PRIMARY KEY (agreement_id,session_id)
+);

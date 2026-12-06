@@ -57,11 +57,11 @@ function chosen(ids){
  if(distinct.size!==ids.length||ids.some(x=>!library.has(x)))throw Error('Unknown or repeated clauses.');
  return RENTAL_CLAUSES.filter(c=>distinct.has(c.id)&&!c.heading).map(c=>({id:c.id,section:c.section,text:c.text}));
 }
-async function emailSend(env,to,subject,body,attachments=[]){
+async function emailSend(env,to,subject,body,attachments=[],idempotencyKey){
  if(!env.RESEND_API_KEY)throw Error('RESEND_API_KEY missing.');
  const payload={from:env.APPLICATION_FROM_EMAIL||'ProHouse Rental <no-reply@prohouse.com.au>',to:Array.isArray(to)?to:[to],subject,text:body};
  if(attachments.length)payload.attachments=attachments;
- const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json',...(idempotencyKey?{'Idempotency-Key':idempotencyKey}:{})},body:JSON.stringify(payload),signal:AbortSignal.timeout(8000)});
  if(!r.ok)throw Error('Email delivery failed ('+r.status+').');
 }
 // Cloudflare Workers supports PBKDF2 iteration counts up to 100,000.
@@ -132,20 +132,65 @@ async function apiBody(req){if((req.headers.get('Content-Length')|0)>160000)thro
 const dataUrl=v=>/^data:image\/png;base64,[A-Za-z0-9+/=]{150,300000}$/.test(v||'');
 const identityOutcome=(v,guestName,guestDob)=>{
  const verified=v.approved&&!!v.name&&namesEqual(v.name,guestName)&&(!v.dob||v.dob===guestDob);
- const inReview=/^in review$/i.test(v.status||'');
- return {approved:verified,inReview,status:verified?'Approved':v.approved?'Name or DOB mismatch':inReview?'In Review':v.status||'Pending'};
+ const providerApproved=v.status.toLowerCase()==='approved';
+ const needsReview=!verified&&(providerApproved||[
+  'in review','declined','rejected','expired','abandoned','kyc expired','awaiting user','resubmitted'
+ ].includes(v.status.toLowerCase()));
+ const status=verified?'Approved':v.approved?'Name or DOB mismatch':providerApproved?'Required identity checks missing':v.status||'Pending';
+ return {approved:verified,needsReview,maySign:verified||needsReview,status};
 };
 const namesEqual=(a,b)=>String(a||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')===String(b||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 function checkExpiry(row){return row.status==='sent'&&row.deadline_at&&row.deadline_at<=now()}
 function normalizeDidit(d){
  const z=d?.decision||d||{};
- const statuses=[z.status,d?.status].filter(Boolean).map(String);
- const approved=statuses.some(x=>x.toUpperCase()==='APPROVED');
+ const status=clean(d?.status||z.status,40);
+ const approved=status.toLowerCase()==='approved';
  const ids=z.id_verifications||[],live=z.liveness_checks||[],faces=z.face_matches||[];
  const identity=ids[0]||{};
  return {approved:approved&&ids.length>0&&live.length>0&&faces.length>0,
-   name:clean(identity.full_name||identity.fullName),dob:clean(identity.date_of_birth||identity.birth_date||identity.dob,30),status:clean(z.status||d.status,40)};
+   name:clean(identity.full_name||identity.fullName),dob:clean(identity.date_of_birth||identity.birth_date||identity.dob,30),status};
 }
+const rentalAdminEmails=env=>(env.PROHOUSE_ADMIN_EMAILS||'hi@prohouse.com.au').split(',').map(x=>x.trim()).filter(email);
+async function notifyRentalIdentityReview(env,row,outcome,origin){
+ try{
+  const session=row.identity_session_id;
+  const delivered=await db(env).prepare('SELECT sent_at FROM rental_v2_identity_alerts WHERE agreement_id=? AND session_id=?').bind(row.id,session).first();
+  if(delivered)return;
+  const key='rental-id-review/'+await hash(JSON.stringify([row.id,session]));
+  await emailSend(env,rentalAdminEmails(env),'Action required: review ProHouse rental identity check',[
+   'A rental guest’s identity check needs review.',
+   'Agreement: '+row.id,
+   'Didit session: '+session,
+   'Review the current status in the Didit Business Console: https://business.didit.me/',
+   'Open the agreement: '+origin+'/operations/rental/?agreement='+encodeURIComponent(row.id)
+  ].join('\n'),[],key);
+  await db(env).prepare('INSERT OR IGNORE INTO rental_v2_identity_alerts (agreement_id,session_id,sent_at) VALUES (?,?,?)').bind(row.id,session,now()).run();
+ }catch(error){
+  console.warn('Rental identity review email failed',outcome.status,error?.message);
+ }
+}
+
+export async function checkRentalIdentityReviews(env){
+ if(!sendingEnabled(env)||!env.DIDIT_API_KEY||!env.RESEND_API_KEY||!env.LONGSTAY_DB)return;
+ // Check recent invitations independently of the guest's browser.
+ const pending=await db(env).prepare(
+  "SELECT a.* FROM rental_v2_agreements a WHERE a.status IN ('sent','guest_signed') AND a.sent_at>? AND a.identity_session_id IS NOT NULL AND (a.identity_status IS NULL OR a.identity_status<>'Approved') AND NOT EXISTS (SELECT 1 FROM rental_v2_identity_alerts n WHERE n.agreement_id=a.id AND n.session_id=a.identity_session_id) ORDER BY a.identity_checked_at ASC LIMIT 10"
+ ).bind(plus(-2*24*60)).all();
+ await Promise.all(pending.results.map(async row=>{
+  try{
+   if(!await complianceReview(env,row))return;
+   const result=normalizeDidit(await didit(env,'session/'+encodeURIComponent(row.identity_session_id)+'/decision/'));
+   const outcome=identityOutcome(result,row.guest_full_name,row.guest_dob);
+   if(outcome.needsReview)await notifyRentalIdentityReview(env,row,outcome,'https://www.prohouse.com.au');
+  }catch(error){
+   console.warn('Rental identity status check failed',error?.name);
+  }finally{
+   await db(env).prepare('UPDATE rental_v2_agreements SET identity_checked_at=? WHERE id=? AND identity_session_id=? AND identity_checked_at IS ?')
+    .bind(now(),row.id,row.identity_session_id,row.identity_checked_at).run();
+  }
+ }));
+}
+
 async function didit(env,path,data){
  const r=await fetch('https://verification.didit.me/v3/'+path,{method:data?'POST':'GET',headers:{'x-api-key':String(env.DIDIT_API_KEY||'').trim(),'Content-Type':'application/json'},...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(15000)});
  if(!r.ok){
@@ -558,7 +603,7 @@ export async function rentalV2(req,env){
    if(r.identity_session_id&&r.identity_verification_url&&/^https:\/\/verify\.didit\.me\//.test(r.identity_verification_url)){
     return reply(200,'Resume your Didit verification',{verificationUrl:r.identity_verification_url,resumed:true});
    }
-   const result=await didit(env,'session/',{workflow_id:env.DIDIT_WORKFLOW_ID,vendor_data:r.id,callback:APP_ORIGIN(req)+'/operations/rental/'});
+   const result=await didit(env,'session/',{workflow_id:env.DIDIT_WORKFLOW_ID,vendor_data:r.id,callback:APP_ORIGIN(req)+'/operations/rental/?didit=return'});
    const rawVerificationUrl=String(result.url||result.verification_url||result.session_url||'').trim();
    const verificationUrl=rawVerificationUrl.startsWith('verify.didit.me/')?'https://'+rawVerificationUrl:rawVerificationUrl;
    if(!/^https:\/\/verify\.didit\.me\//.test(verificationUrl)||!result.session_id)throw Error('Unexpected Didit session response.');
@@ -574,7 +619,8 @@ export async function rentalV2(req,env){
    const outcome=identityOutcome(result,r.guest_full_name,r.guest_dob);
    const statusWrite=await db(env).prepare('UPDATE rental_v2_agreements SET identity_status=?,verified_name=?,verified_dob=?,identity_checked_at=?,updated_at=? WHERE id=? AND guest_token_hash=? AND status=?').bind(outcome.status,result.name,result.dob,now(),now(),r.id,await hash(bearer(req)),'sent').run();
    if(statusWrite.meta?.changes!==1)return reply(409,'Invitation replaced. Please use the newest guest link.');
-   return reply(200,'Identity status',{status:outcome.status,approved:outcome.approved,inReview:outcome.inReview,maySign:outcome.approved||outcome.inReview});
+   if(outcome.needsReview)await notifyRentalIdentityReview(env,r,outcome,'https://www.prohouse.com.au');
+   return reply(200,'Identity status',outcome);
   }
   if(path==='guest/sign'&&req.method==='POST'){
    const r=await guest(req,env);if(!r||r.status!=='sent'||checkExpiry(r))return reply(409,'Invitation is not active.');
@@ -590,21 +636,29 @@ export async function rentalV2(req,env){
    if(!r.identity_session_id)return reply(409,'Complete Didit verification first.');
    const v=normalizeDidit(await didit(env,'session/'+encodeURIComponent(r.identity_session_id)+'/decision/'));
    const outcome=identityOutcome(v,r.guest_full_name,r.guest_dob);
-   if(!outcome.approved&&!outcome.inReview)return reply(409,'Didit must be Approved or In Review before signing. Status: '+outcome.status);
-   // In Review records the guest signature, but the provider cannot countersign until verification is approved.
+   if(!outcome.maySign)return reply(409,'Complete the Didit steps and check the result before signing.');
+   // Guest consent is recorded even when identity needs review. Countersignature still requires approval.
    const signedAt=now();
    const result=await db(env).prepare("UPDATE rental_v2_agreements SET status='guest_signed',schedule_json=?,guest_signature=?,guest_signed_at=?,identity_status=?,verified_name=?,verified_dob=?,identity_checked_at=?,updated_at=? WHERE id=? AND guest_token_hash=? AND status='sent' AND deadline_at>?").bind(JSON.stringify(scheduled),b.signature,signedAt,outcome.status,v.name,v.dob,signedAt,signedAt,r.id,await hash(bearer(req)),signedAt).run();
    if(result.meta?.changes!==1)return reply(409,'Invitation no longer valid.');
-   const ownerMail=(env.PROHOUSE_ADMIN_EMAILS||'hi@prohouse.com.au').split(',').map(x=>x.trim()).filter(email);
-   const receipt=await identityReceiptPDF({...r,identity_status:outcome.status,verified_name:v.name,verified_dob:v.dob,identity_checked_at:signedAt});
-   await emailSend(env,ownerMail,outcome.inReview?'ACTION REQUIRED: Review Didit before countersigning ProHouse lease':'ProHouse lease ready for countersignature',`Didit status: ${outcome.status}\n${outcome.inReview?'MANUAL REVIEW REQUIRED: The guest has signed while Didit is In Review. Review the Didit session and obtain an Approved result before ProHouse countersigns.\n\n':''}Guest: ${r.guest_full_name}\nAgreement period: ${period} (${scheduled.start} to ${scheduled.end})\nDOB as entered: ${r.guest_dob}\nPhone: ${r.guest_phone}\nEmail: ${r.guest_email}\nDidit verified legal name: ${v.name}\nDidit session reference: ${r.identity_session_id}\n\nReview the secured verification record in your Didit console, then sign in to ProHouse Rental Portal.\n\nOPEN RENTAL PORTAL TO REVIEW AND SIGN:\n${APP_ORIGIN(req)}/operations/rental/?agreement=${encodeURIComponent(r.id)}\n\nAgreement: ${r.id}\n\nFor privacy, no raw ID scan or biometric photo is transmitted by email.`,[{filename:'Didit-verification-summary-'+r.id+'.pdf',content:b64(receipt),content_type:'application/pdf'}]);
-   return reply(200,'Signature recorded. ProHouse has been notified.');
+   if(outcome.needsReview){
+    await notifyRentalIdentityReview(env,r,outcome,'https://www.prohouse.com.au');
+   }else{
+    try{
+     const ownerMail=rentalAdminEmails(env);
+     const receipt=await identityReceiptPDF({...r,identity_status:outcome.status,verified_name:v.name,verified_dob:v.dob,identity_checked_at:signedAt});
+     await emailSend(env,ownerMail,'ProHouse lease ready for countersignature',`Didit status: ${outcome.status}\nGuest: ${r.guest_full_name}\nAgreement period: ${period} (${scheduled.start} to ${scheduled.end})\nDOB as entered: ${r.guest_dob}\nPhone: ${r.guest_phone}\nEmail: ${r.guest_email}\nDidit verified legal name: ${v.name}\nDidit session reference: ${r.identity_session_id}\n\nReview the secured verification record in your Didit console, then sign in to ProHouse Rental Portal.\n\nOPEN RENTAL PORTAL TO REVIEW AND SIGN:\n${APP_ORIGIN(req)}/operations/rental/?agreement=${encodeURIComponent(r.id)}\n\nAgreement: ${r.id}\n\nFor privacy, no raw ID scan or biometric photo is transmitted by email.`,[{filename:'Didit-verification-summary-'+r.id+'.pdf',content:b64(receipt),content_type:'application/pdf'}]);
+    }catch(error){
+     console.warn('Rental signature email failed',error?.message);
+    }
+   }
+   return reply(200,'Signature recorded.',{identityReviewRequired:outcome.needsReview});
   }
   if(path==='owner/sign'&&req.method==='POST'){
    if(!await owner(req,env))return reply(403,'Sign in as ProHouse first.');
    if(env.RENTAL_V2_SENDING_ENABLED!=='true')return reply(409,'Execution is disabled pending legal approval.');
    const b=await apiBody(req),r=await agreement(env,clean(b.agreementId,100));
-   if(!r||r.status!=='guest_signed')return reply(409,'A verified guest signature is required first.');
+   if(!r||r.status!=='guest_signed')return reply(409,'A guest signature is required first.');
    if(!await complianceReview(env,r))return reply(409,REVIEW_REQUIRED);
    if(!dataUrl(b.signature)||b.consent!==true)return reply(400,'Provider signature and confirmation required.');
    if(!r.identity_session_id)return reply(409,'Didit verification is missing.');

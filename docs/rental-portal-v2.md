@@ -8,7 +8,7 @@ A separate, replacement rental agreement workflow for `prohouse-website/prohouse
 - Owner can prepare a lease with **all original uploaded clauses selected by default**, untick terms and review a clean guest-facing renumbered version. Source is the user-uploaded `Mutual rental agreement-v10 20261115(1).md`.
 - Schedule A with full property address, rented room, restrictions, weekly rent, dates, rent frequency, bonds, utilities, bank details and guest email. Guest cannot change these terms.
 - Owner can save a draft, review the PDF, send a unique invitation that expires in 24 hours, and regenerate a fresh link.
-- Guest enters legal name, date of birth, phone and consent; Didit identity document, liveness and face-match session is started by one button; approval is checked server-side before signing.
+- Guest enters legal name, date of birth, phone and consent; Didit identity document, liveness and face-match session is started by one button; the server checks the result before guest signing and requires approval before ProHouse countersigns.
 - Guest signs on a signature pad; owner receives an email with verified details and **identity-summary PDF** attachment; owner reviews Didit session privately and countersigns.
 - Final PDF preserves the frozen Schedule A and selected terms, both drawn signatures, timestamps and integrity hash; email to both parties.
 - Persistent Cloudflare D1 agreement states. No guest access to excluded clauses or an owner-authenticated endpoint.
@@ -84,3 +84,9 @@ Never place Didit/Resend API keys in JavaScript, GitHub or the browser.
 3. After the external legal review approves the exact agreement for occupancy in a registrable NSW boarding house, record the review reference and confirmation on the agreement. Keep supporting evidence in the legal review record. If the reviewer requires different wording or a different form, use their approved document outside this workflow until the portal supports it.
 4. With the environment switch enabled, send from the approved agreement. A change to the saved terms or recipient requires approval for the changed version. Saving edits to an unsigned invitation revokes its link and returns the agreement to draft.
 5. For a legacy unsigned invitation with no recorded approval, save it as a draft and issue a new link after review. A legacy guest-signed agreement may proceed only if the administrator can document that the exact signed agreement was approved before the guest signed. Completed agreements remain available.
+
+## Didit results and alerts
+
+A guest can sign after Didit reports a result, including manual review, a decline, an expired or abandoned check, a request for more information, or an identity mismatch. An unopened or still-running session stays at the Didit step. ProHouse must resolve outstanding checks in Didit before countersigning.
+
+The portal emails the configured administrator list when a Didit session needs attention. An isolated five-minute Worker check also covers recent invitations when the guest leaves the page. The alert uses agreement and Didit session references so reviewers can open the secure consoles. Apply the current schema before rollout to enable the alert delivery record.
