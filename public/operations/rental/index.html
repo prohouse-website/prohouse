@@ -238,11 +238,23 @@ async function startDidit(){
  const button=$('diditButton'),options=$('diditOptions'),errorBox=$('diditError');
  const previousStatus=$('diditStatus').textContent;
  errorBox.classList.add('hidden');errorBox.textContent='';
- try{
-  if(!current?.diditCanResume){
-   if(!$('diditConsent').checked)throw Error('Tick the Didit consent checkbox first.');
-   if(!$('gGivenNames').value.trim()||!$('gFamilyName').value.trim()||!$('gDob').value||!$('gPhone').value.trim())throw Error('Enter your given name(s), family name, date of birth and phone number first.');
+ if(!current?.diditCanResume){
+  const missing=[
+   ['gGivenNames','Enter your given name(s) as shown on your ID.'],
+   ['gFamilyName','Enter your family name as shown on your ID.'],
+   ['gDob','Enter your date of birth.'],
+   ['gPhone','Enter your phone number.']
+  ].find(([id])=>!$(id).value.trim());
+  const problem=missing||(!$('diditConsent').checked&&['diditConsent','Tick the Didit consent checkbox to continue.']);
+  if(problem){
+   const [id,message]=problem;
+   errorBox.textContent=message;
+   errorBox.classList.remove('hidden');
+   $(id).focus();
+   return;
   }
+ }
+ try{
   button.disabled=true;button.textContent='Connecting to Didit…';$('diditStatus').textContent='Preparing verification';
   // Do not open any blank tabs. Present a real link and QR after the server succeeds.
   const body={givenNames:$('gGivenNames').value.trim(),familyName:$('gFamilyName').value.trim(),dob:$('gDob').value,phone:$('gPhone').value,consent:true};
