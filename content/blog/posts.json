@@ -1,5 +1,50 @@
 [
   {
+    "slug": "watsons-bay-ferry-gap-or-camp-cove",
+    "title": "After the Watsons Bay ferry, should you walk to The Gap or Camp Cove?",
+    "category": "Sydney stay guides",
+    "published": "2026-12-08",
+    "description": "Choose between Pacific cliffs at The Gap, a harbour beach at Camp Cove and an easy stop near Watsons Bay ferry wharf.",
+    "intro": "Choose The Gap for a Pacific Ocean lookout or Camp Cove for a sandy beach on Sydney Harbour. If your next ferry is soon, stay near the wharf and Robertson Park. These photographs show what to expect at each stop so you can choose how to spend your time ashore.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Start on the harbour side at the ferry wharf",
+        "html": "<figure><img src=\"/blog/watsons-bay-ferry-gap-or-camp-cove/wharf.webp\" width=\"850\" height=\"567\" style=\"width:100%;height:auto\" alt=\"Watsons Bay ferry wharf seen from the harbour.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Sydney_Watsons_Bay_ferry_wharf_seen_from_the_northwest.jpg\">Ymblanter, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>When you step off the ferry, you are on the harbour side. If you only have a short gap before your return sailing, stay around the wharf and Robertson Park. Put the park in your map before heading inland and check your return ferry in the Transport for NSW Trip Planner.</p>"
+      },
+      {
+        "heading": "Choose The Gap for ocean cliffs",
+        "html": "<figure><img src=\"/blog/watsons-bay-ferry-gap-or-camp-cove/gap.webp\" width=\"850\" height=\"567\" style=\"width:100%;height:auto\" alt=\"Sandstone cliffs at The Gap above the Pacific Ocean.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:The_Gap%2C_Watsons_Bay%2C_Sydney%2C_2021.jpg\">Leoxiong, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>Head inland from the wharf towards The Gap if your priority is the ocean view. The scenery changes from ferries and harbour water to exposed sandstone cliffs and open ocean. Make the lookout your turnaround if you want a short outing. Follow signs and stay on the marked paths behind the barriers.</p><details><summary>Can I do both stops?</summary><p>Use the wharf as your reference point. Check your return sailing first, then decide whether there is time to head to Camp Cove as a separate stop. Neither stop needs to be part of a longer cliff walk.</p></details>"
+      },
+      {
+        "heading": "Choose Camp Cove for a harbour beach",
+        "html": "<figure><img src=\"/blog/watsons-bay-ferry-gap-or-camp-cove/camp-cove.webp\" width=\"850\" height=\"567\" style=\"width:100%;height:auto\" alt=\"Camp Cove’s sandy beach and sheltered harbour water.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:%281%29Camp_Cove_Watsons_Bay.jpg\">Sardaka, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>From the ferry wharf, set Camp Cove as your destination if you want to spend your time at a sandy harbour beach. It is also a natural turnaround point for an outing that stays close to Watsons Bay. If you are considering walking on towards South Head, check the current NSW National Parks alerts before extending the trip.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Destination NSW: Watsons Bay walks, beaches and ferry access",
+        "url": "https://www.sydney.com/destinations/sydney/sydney-east/watsons-bay"
+      },
+      {
+        "label": "Destination NSW: The Federation Cliff Walk and The Gap",
+        "url": "https://www.sydney.com/destinations/sydney/sydney-east/watsons-bay/attractions/the-federation-cliff-walk"
+      },
+      {
+        "label": "Transport for NSW Trip Planner",
+        "url": "https://transportnsw.info/trip"
+      }
+    ],
+    "cta": {
+      "label": "Explore private rooms in Wolli Creek",
+      "url": "/stays/"
+    },
+    "image": {
+      "src": "/blog/watsons-bay-ferry-gap-or-camp-cove/wharf.webp",
+      "alt": "Watsons Bay ferry wharf seen from the harbour."
+    }
+  },
+  {
     "slug": "wendys-secret-garden-lavender-bay-entrance",
     "title": "Which entrance should you use for Wendy’s Secret Garden?",
     "category": "Sydney stay guides",
