@@ -1,5 +1,50 @@
 [
   {
+    "slug": "farm-cove-walk-mrs-macquaries-chair",
+    "title": "How do you walk from Circular Quay to Mrs Macquarie’s Chair?",
+    "category": "Sydney stay guides",
+    "published": "2026-12-09",
+    "description": "Follow Farm Cove to the sandstone seat at Mrs Macquarie’s Chair, with garden gate and return-route tips.",
+    "intro": "From Circular Quay, take the Opera House side of the Royal Botanic Garden and follow the Farm Cove foreshore towards Mrs Macquarie’s Chair. The curve of the bay gives you an easy route to follow, and the sandstone seat gives you a clear turnaround. Check the Garden’s gate hours if you’re walking late.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Follow the water around Farm Cove",
+        "html": "<figure><img src=\"/blog/farm-cove-walk-mrs-macquaries-chair/farm-cove.webp\" width=\"850\" height=\"546\" style=\"width:100%;height:auto\" alt=\"Farm Cove beside the Royal Botanic Garden in Sydney.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Sydney_farm_cove.jpg\">Adam.J.W.C., Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/2.5/\">CC BY-SA 2.5</a>. Resized and converted to WebP.</figcaption></figure><p>From Circular Quay, walk towards the Opera House, then look for the Garden entrance on the Opera House side using the official map. Once inside, follow the path beside Farm Cove towards Yurong Point. The curve of the bay is your route marker. If you want a shorter outing, turn back along the foreshore before the point.</p>"
+      },
+      {
+        "heading": "Find the sandstone chair at the point",
+        "html": "<figure><img src=\"/blog/farm-cove-walk-mrs-macquaries-chair/chair.webp\" width=\"850\" height=\"638\" style=\"width:100%;height:auto\" alt=\"The sandstone bench carved into the rock at Mrs Macquarie’s Chair.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Mrs_Macquarie%27s_Chair_2013.jpg\">Mitch Ames, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Resized and converted to WebP.</figcaption></figure><p>Set Mrs Macquarie’s Chair as your waypoint. The landmark itself is the seat cut into the sandstone. For a wider view, give yourself a moment at the point and look back across the harbour towards the Opera House. Use the Garden’s accessible pathways map if steps or gradients affect your route.</p>"
+      },
+      {
+        "heading": "Check the gates before choosing your return",
+        "html": "<figure><img src=\"/blog/farm-cove-walk-mrs-macquaries-chair/point.webp\" width=\"850\" height=\"578\" style=\"width:100%;height:auto\" alt=\"Photograph taken at Mrs Macquarie’s Chair in Sydney.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Mrs_Macquaries_Chair_%286861982111%29.jpg\">popejon2, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\">CC BY 2.0</a>. Resized and converted to WebP.</figcaption></figure><p>Check the Garden’s opening hours before setting out, especially for an evening visit. If you plan to retrace the foreshore, allow time to leave through a gate before closing. The official map also shows Mrs Macquaries Road and the Domain if you want to plan a route back towards the city.</p><details><summary>Where should I check before leaving?</summary><p>Use the Garden’s visitor page for seasonal hours and the map for the exact gate. Then check onward trains or ferries for your date in the Transport for NSW Trip Planner.</p></details>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Botanic Gardens of Sydney: opening hours and accessibility",
+        "url": "https://www.botanicgardens.org.au/royal-botanic-garden-sydney/plan-your-visit"
+      },
+      {
+        "label": "Botanic Gardens of Sydney: getting here and gate map",
+        "url": "https://www.botanicgardens.org.au/royal-botanic-garden-sydney/plan-your-visit/getting-here"
+      },
+      {
+        "label": "Transport for NSW Trip Planner",
+        "url": "https://transportnsw.info/trip"
+      }
+    ],
+    "cta": {
+      "label": "Explore private rooms in Wolli Creek",
+      "url": "/stays/"
+    },
+    "image": {
+      "src": "/blog/farm-cove-walk-mrs-macquaries-chair/farm-cove.webp",
+      "alt": "Farm Cove beside the Royal Botanic Garden in Sydney."
+    }
+  },
+  {
     "slug": "watsons-bay-ferry-gap-or-camp-cove",
     "title": "After the Watsons Bay ferry, should you walk to The Gap or Camp Cove?",
     "category": "Sydney stay guides",
