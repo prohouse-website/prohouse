@@ -1,5 +1,54 @@
 [
   {
+    "slug": "short-stay-last-minute-discounts-net-return",
+    "title": "Should you discount empty short-stay nights at the last minute?",
+    "category": "Investor’s Corner",
+    "published": "2026-12-10",
+    "description": "A practical owner guide to last-minute pricing, contribution margins and manager guardrails that protect net returns without daily calendar watching.",
+    "intro": "An empty night expires with no accommodation revenue, but that does not make every late discount profitable. The useful question is whether the booking adds enough after its channel costs, turnover and stay-related supplies. A professional manager can make that decision quickly when the owner has approved a price floor, a lead-time plan and clear reporting.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "When does a late booking add useful revenue?",
+        "html": "<figure><img src=\"/blog/short-stay-last-minute-discounts-net-return/three-night-gap.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative three-night calendar gap comparing an empty gap with a discounted three-night booking.\"><figcaption>Hypothetical three-night gap. The discounted booking is useful only after its stay-related costs are counted.</figcaption></figure><p>Start with the revenue that would otherwise disappear, then subtract costs caused by accepting the booking. Fixed costs such as strata contributions or the monthly internet bill usually continue whether the night sells or not, so they do not decide whether one extra booking contributes. The relevant items may include percentage-based channel or management charges, an owner-paid share of the changeover, consumables and any incremental utilities.</p><p>For illustration only, suppose a three-night booking at $165 per night produces $495 in room revenue. If percentage-based charges are a hypothetical 15% ($74.25), the owner-paid turnover cost is $90 and incremental supplies are $15, the booking contributes $315.75 before fixed property costs and tax. These are hypothetical inputs, not a ProHouse quote or income forecast.</p>"
+      },
+      {
+        "heading": "Why can a one-night discount be worse than a three-night discount?",
+        "html": "<figure><img src=\"/blog/short-stay-last-minute-discounts-net-return/stay-length.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Hypothetical comparison showing turnover cost spread across one night and three nights.\"><figcaption>The same turnover cost consumes a larger share of a short booking. All numbers are hypothetical.</figcaption></figure><p>Turnover is usually charged per stay rather than per night. In a hypothetical one-night booking at $150, a 15% percentage charge is $22.50. After a $90 turnover and $10 of incremental supplies, only $27.50 remains before fixed costs and tax. A lower nightly rate across three nights can add more total contribution because one changeover supports more room revenue.</p><p>This is why a manager should coordinate nightly price with minimum-stay rules. A discount that fills one square may create another clean, block a longer enquiry or leave an awkward orphan gap. PriceLabs allows last-minute price thresholds and separate minimum-stay controls; the manager still needs to check the actual calendar and cost structure.</p>"
+      },
+      {
+        "heading": "How should the price floor change as arrival approaches?",
+        "html": "<figure><img src=\"/blog/short-stay-last-minute-discounts-net-return/lead-time-steps.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative stepped pricing guardrails at 21, 7, 3 and 1 day before arrival.\"><figcaption>Illustrative lead-time guardrails, not recommended prices. Market pace and the property’s own bookings should inform each review.</figcaption></figure><p>A single permanent discount is blunt. A lead-time plan can protect the rate while there is still time to attract stronger demand, then widen the acceptable range closer to arrival. PriceLabs documents stepped last-minute adjustments and pacing factors that respond to how bookings are developing. Airbnb also lets hosts set a minimum and maximum for Smart Pricing and override individual dates.</p><p>The floor should still reflect the property. Work backwards from the booking’s variable costs and the owner’s agreed minimum contribution, not from a desire to show a full calendar. Events, weekends, maintenance blocks and unusual booking pace deserve a manual review instead of an automatic price cut.</p>"
+      },
+      {
+        "heading": "What should the owner approve, and what should the manager handle?",
+        "html": "<figure><img src=\"/blog/short-stay-last-minute-discounts-net-return/owner-guardrails.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative owner pricing guardrails covering price floor, minimum stay, exception approval and monthly reporting.\"><figcaption>Clear guardrails let a manager act daily while the owner reviews outcomes and exceptions.</figcaption></figure><p>Agree the normal price floor, the lowest emergency floor, minimum stays by lead time, dates that need owner approval and which costs belong in the contribution calculation. The manager can then review near-term gaps, booking pace and stay patterns without asking the owner to approve every calendar change.</p><p>The monthly report should show occupancy, ADR, RevPAR, average stay length, booking lead time, changeovers, room revenue, variable deductions and owner proceeds. Add short notes for discounts below the normal floor and dates left empty by choice. That gives the owner evidence without turning them into the daily revenue manager. <a href=\"/owners/#owner-enquiry\">Discuss your Sydney property with ProHouse</a> and ask how pricing authority and owner reporting would be documented.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "PriceLabs: last-minute price adjustments and stepped thresholds",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/last-minute-prices"
+      },
+      {
+        "label": "PriceLabs: pricing calculations, market factors and customisations",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/how-is-pricing-calculated"
+      },
+      {
+        "label": "Airbnb: Smart Pricing controls and manual overrides",
+        "url": "https://www.airbnb.com/help/article/1168"
+      },
+      {
+        "label": "ProHouse property management for owners",
+        "url": "/owners/"
+      }
+    ],
+    "cta": {
+      "label": "Discuss my property",
+      "url": "/owners/#owner-enquiry"
+    }
+  },
+  {
     "slug": "sydney-airport-t1-t2-t3-transfer",
     "title": "How do you transfer between T1, T2 and T3 at Sydney Airport?",
     "category": "Sydney stay guides",
