@@ -1,5 +1,50 @@
 [
   {
+    "slug": "sydney-airport-t1-t2-t3-transfer",
+    "title": "How do you transfer between T1, T2 and T3 at Sydney Airport?",
+    "category": "Sydney stay guides",
+    "published": "2026-12-10",
+    "description": "Plan a Sydney Airport terminal transfer. Find the free shuttle, compare the T8 train and 420 bus, and allow for baggage and check-in.",
+    "intro": "For a transfer between T1 International and T2 or T3 Domestic, use the complimentary airport shuttle or compare the T8 train and route 420 bus. Check your airline’s transfer instructions first. Your connection time includes any baggage collection and recheck, the wait for transport and the walk to your next gate.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Check which terminal your next flight uses",
+        "html": "<figure><img src=\"/blog/sydney-airport-t1-t2-t3-transfer/international.webp\" width=\"850\" height=\"567\" style=\"width:100%;height:auto\" alt=\"Sydney Airport’s international terminal building.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Sydney_airport_-_International_terminal.jpg\">Maksym Kozlenko, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Resized and converted to WebP.</figcaption></figure><p>Check the terminal against your flight confirmation. T1 is the international terminal. T2 and T3 are the domestic terminals, and Sydney Airport groups them together for transfers. If your itinerary moves between T1 and either domestic terminal, plan for an inter-terminal transfer.</p><details><summary>What if the flights are on separate bookings?</summary><p>Ask the airlines whether you must collect and recheck your bags. For an international arrival, allow time for the applicable arrival formalities. Confirm your onward bag-drop deadline and include security and the walk to your next gate in your plan.</p></details>"
+      },
+      {
+        "heading": "Find the complimentary terminal shuttle",
+        "html": "<figure><img src=\"/blog/sydney-airport-t1-t2-t3-transfer/domestic.webp\" width=\"637\" height=\"850\" style=\"width:100%;height:auto\" alt=\"Sydney Airport’s Terminal 2 building.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Sydney_Airport_Terminal_2%2C_2026.jpg\">Chris Olszewski, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>Sydney Airport operates a complimentary shuttle between T1 and T2/T3. At T1, look outside Arrival Hall B. At the domestic precinct, check the airport’s current transfer page for your terminal’s pickup point. Check operating hours for your travel date, particularly if your connection is early or late.</p><p>If your airline offers a transfer service, ask whether it applies to your itinerary before leaving the arrivals area.</p>"
+      },
+      {
+        "heading": "Compare the train and route 420 bus",
+        "html": "<figure><img src=\"/blog/sydney-airport-t1-t2-t3-transfer/train.webp\" width=\"850\" height=\"638\" style=\"width:100%;height:auto\" alt=\"Rail platforms at Sydney Domestic Airport station.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Sydney_Domestic_Airport_terminal_platforms.jpg\">Orderinchaos, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>The T8 train and route 420 bus also connect the international and domestic precincts. In the Transport for NSW Trip Planner, select the airport stations or terminal stops for your date and compare departures, fares and any airport station access charges. Sydney Airport also lists taxi and rideshare options.</p><p>When comparing options, count time to reach the stop, wait, and walk from the station or stop to the correct terminal. Leave enough time for your airline’s own deadline.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Sydney Airport terminal transfer options and pickup points",
+        "url": "https://www.sydneyairport.com.au/airport-guide/arriving/domestic/get-to-your-next-flight"
+      },
+      {
+        "label": "Transport for NSW airport services and fares",
+        "url": "https://transportnsw.info/travel-info/airport-travel/getting-to-from-sydney-airport"
+      },
+      {
+        "label": "Transport for NSW Trip Planner",
+        "url": "https://transportnsw.info/trip"
+      }
+    ],
+    "cta": {
+      "label": "Compare private rooms in Wolli Creek for an overnight stop",
+      "url": "/stays/"
+    },
+    "image": {
+      "src": "/blog/sydney-airport-t1-t2-t3-transfer/international.webp",
+      "alt": "Sydney Airport’s international terminal building."
+    }
+  },
+  {
     "slug": "watsons-bay-ferry-gap-or-camp-cove",
     "title": "After the Watsons Bay ferry, should you walk to The Gap or Camp Cove?",
     "category": "Sydney stay guides",
