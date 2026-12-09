@@ -90,6 +90,55 @@
     }
   },
   {
+    "slug": "short-stay-operating-costs-owner-controls",
+    "title": "Which short-stay costs should your property manager control, and which should you approve?",
+    "category": "Investor’s Corner",
+    "published": "2026-12-04",
+    "description": "A practical owner framework for controlling changeover, consumables and maintenance costs without approving every small task or losing sight of the bigger spend.",
+    "intro": "A short-stay property can look busy and still leak money through repeat call-outs, rushed purchases, unclear invoices and small jobs that become expensive because nobody owns the follow-up. The answer is not to approve every light bulb yourself. It is to agree sensible spending limits, require evidence and review patterns before they become recurring costs.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Where do operating costs quietly multiply?",
+        "html": "<figure><img src=\"/blog/short-stay-operating-costs-owner-controls/cost-map.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative short-stay operating cost map showing housekeeping, consumables, utilities, maintenance and platform or management costs.\"><figcaption>Illustrative cost categories. Your actual expense mix depends on the property, booking model and management agreement.</figcaption></figure><p>Start with the costs that move with each stay: cleaning, laundry, replenished amenities, rubbish removal and any call-out linked to a guest departure. Then separate recurring property costs such as utilities, internet, insurance, strata contributions and routine servicing. Finally, identify booking and management costs, including channel charges and the agreed management fee.</p><p>Do not combine everything into one “operating” line. A monthly statement should show the supplier, service date, property, reason and amount for each material expense. That makes repeat purchases and unusually costly turnovers easier to spot.</p>"
+      },
+      {
+        "heading": "Is it a repair, routine maintenance or a bigger improvement?",
+        "html": "<figure><img src=\"/blog/short-stay-operating-costs-owner-controls/repair-triage.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Decision flow illustration separating urgent repairs, routine maintenance and larger capital improvements for owner review.\"><figcaption>A practical operating triage, not a tax classification. Ask your accountant about the treatment of each expense.</figcaption></figure><p>A manager should be able to report a leaking tap, faulty lock or damaged item promptly and arrange urgent work within an agreed authority. Planned work, recurring servicing and cosmetic refreshes can usually be scheduled and quoted. A renovation, replacement of an entire asset or upgrade that changes the property should be treated as a separate owner decision.</p><p>The Australian Taxation Office distinguishes repairs and maintenance from capital improvements for tax purposes. The distinction depends on the facts, including whether work restores damage or creates an improvement. Do not let an operational label such as “maintenance” decide the tax treatment. Keep the invoice and ask your tax adviser when classification matters.</p>"
+      },
+      {
+        "heading": "What approval limits give an owner control without slowing the response?",
+        "html": "<figure><img src=\"/blog/short-stay-operating-costs-owner-controls/approval-ladder.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative owner approval ladder showing pre-approved routine spend, manager-authorised urgent repairs and owner approval for larger quoted work.\"><figcaption>Example governance structure only. Set dollar limits and emergency rules in the signed management agreement.</figcaption></figure><p>Agree three lanes in writing. First, routine items within a small pre-approved budget, supported by receipts. Second, urgent work needed to protect guest safety, access or the property, with prompt notification and evidence. Third, non-urgent work above the agreed limit, for which the manager obtains a quote and waits for owner approval.</p><p>For illustration only, an owner might pre-approve routine purchases up to $100 per incident, allow urgent safety or access work up to $300 with immediate notice, and require written approval above those limits. These are hypothetical thresholds, not ProHouse fees or a recommended universal standard. Set limits that reflect your property, risk and cash-flow preferences.</p>"
+      },
+      {
+        "heading": "What should appear in the monthly owner cost review?",
+        "html": "<figure><img src=\"/blog/short-stay-operating-costs-owner-controls/monthly-review.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative monthly owner report with supplier invoices, cost per stay, repeat repairs, approval status and owner proceeds.\"><figcaption>A simple monthly review connects invoices to bookings, maintenance history and the amount payable to the owner.</figcaption></figure><p>Ask for a month-by-month view of revenue, management and channel charges, cleaning and linen, consumables, utilities, maintenance, approved projects and owner proceeds. Add the number of stays and changeovers so costs can be compared on a like-for-like basis. Flag unusually high costs, repeat faults, missing invoices and work still awaiting approval.</p><p>For example, a hypothetical $240 repair repeated three times in two months deserves a root-cause review, not simply another line in the next statement. Keep each invoice and payment record. The ATO says rental expense records should identify the supplier, amount, nature of the expense and relevant dates; your tax agent can advise how those rules apply to your short-stay arrangement.</p><p>Professional management should reduce the number of decisions that interrupt your day, not hide the decisions that affect your money. <a href=\"/owners/#owner-enquiry\">Discuss your Sydney property with ProHouse</a> and ask how spending authority, maintenance evidence and monthly owner reporting would be documented.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Australian Taxation Office: records for rental properties and holiday homes",
+        "url": "https://www.ato.gov.au/individuals-and-families/investments-and-assets/property-and-land/residential-rental-properties/records-for-rental-properties-and-holiday-homes"
+      },
+      {
+        "label": "Australian Taxation Office: repair and maintenance expenses",
+        "url": "https://www.ato.gov.au/individuals-and-families/investments-and-assets/property-and-land/residential-rental-properties/rental-expenses/repair-and-maintenance-expenses"
+      },
+      {
+        "label": "Australian Taxation Office: capital expenses",
+        "url": "https://www.ato.gov.au/individuals-and-families/investments-and-assets/property-and-land/residential-rental-properties/rental-expenses/capital-expenses"
+      },
+      {
+        "label": "ProHouse property management for owners",
+        "url": "/owners/"
+      }
+    ],
+    "cta": {
+      "label": "Discuss my property",
+      "url": "/owners/#owner-enquiry"
+    }
+  },
+  {
     "slug": "manly-wharf-to-manly-beach-walk",
     "title": "How do you walk from Manly Wharf to the ocean beach?",
     "category": "Sydney stay guides",
