@@ -59,3 +59,36 @@ CREATE TABLE IF NOT EXISTS rental_v2_revisions (
  changed_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rental_v2_revisions_agreement ON rental_v2_revisions(agreement_id);
+
+CREATE TABLE IF NOT EXISTS rental_v2_compliance (
+ agreement_id TEXT NOT NULL REFERENCES rental_v2_agreements(id),
+ fingerprint TEXT NOT NULL,
+ occupancy_type TEXT NOT NULL CHECK(occupancy_type='nsw-registrable-boarding-house'),
+ review_reference TEXT NOT NULL CHECK(length(trim(review_reference)) BETWEEN 1 AND 200),
+ approved_at TEXT NOT NULL,
+ PRIMARY KEY (agreement_id,fingerprint)
+);
+
+CREATE TABLE IF NOT EXISTS rental_v2_identity_alerts (
+ agreement_id TEXT NOT NULL REFERENCES rental_v2_agreements(id),
+ session_id TEXT NOT NULL,
+ sent_at TEXT NOT NULL,
+ PRIMARY KEY (agreement_id,session_id)
+);
+
+CREATE TABLE IF NOT EXISTS rental_v2_intake (
+ agreement_id TEXT PRIMARY KEY REFERENCES rental_v2_agreements(id),
+ primary_id TEXT UNIQUE REFERENCES rental_v2_agreements(id),
+ employment TEXT,
+ income_source TEXT,
+ proof_type TEXT,
+ proof_iv BLOB,
+ submitted_at TEXT,
+ invitation_delivered_at TEXT
+);
+CREATE TABLE IF NOT EXISTS rental_v2_income_chunks (
+ agreement_id TEXT NOT NULL REFERENCES rental_v2_intake(agreement_id),
+ part INTEGER NOT NULL,
+ ciphertext BLOB NOT NULL,
+ PRIMARY KEY (agreement_id,part)
+);
