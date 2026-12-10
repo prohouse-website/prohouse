@@ -1,5 +1,58 @@
 [
   {
+    "slug": "short-stay-owner-use-blocked-dates-net-return",
+    "title": "When should a short-stay owner block dates for personal use?",
+    "category": "Investor’s Corner",
+    "published": "2026-12-11",
+    "description": "Estimate the real opportunity cost of owner stays, protect valuable dates and give a property manager clear calendar rules without losing oversight.",
+    "intro": "Owning a short-stay property should still let you use it. The mistake is treating every blocked night as free—or valuing it at the highest advertised rate. A better process estimates the booking contribution you may give up, compares strong and soft dates, and gives the manager enough notice to protect the remaining calendar.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "What does an owner stay really cost?",
+        "html": "<figure><img src=\"/blog/short-stay-owner-use-blocked-dates-net-return/contribution-not-headline.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Hypothetical four-night owner-use example separating room revenue from booking-related charges, turnover and supplies.\"><figcaption>Hypothetical example only. Estimate the contribution forgone, not simply the advertised nightly rate.</figcaption></figure><p>The economic cost of an owner block is the contribution a likely guest booking would have added, plus any owner-stay costs that would not otherwise occur. It is not automatically the property’s headline room revenue. Fixed costs such as strata contributions and monthly internet usually continue either way.</p><p>For illustration only, suppose four nights could sell at $240 per night: $960 room revenue. After hypothetical percentage-based charges of 15% ($144), a $90 owner-paid turnover and $16 of stay-related supplies, the booking would contribute $710 before fixed property costs and tax. That $710 is a more useful opportunity-cost estimate than $960. It is not a ProHouse quote or a return forecast.</p>"
+      },
+      {
+        "heading": "Which dates are usually easier to keep for yourself?",
+        "html": "<figure><img src=\"/blog/short-stay-owner-use-blocked-dates-net-return/strong-vs-soft-dates.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Hypothetical comparison of four strong-demand nights and four softer nights with different booking contributions.\"><figcaption>Hypothetical four-night comparisons using the same cost assumptions. Actual demand and prices vary.</figcaption></figure><p>Compare dates using current demand, booking pace and the property’s own history—not the average rate across the year. A school-holiday weekend or major local event may have a higher expected contribution than four midweek nights in a softer period. If your dates are flexible, ask the manager to price the alternatives before blocking either set.</p><p>Using the same hypothetical costs, four nights at $165 produce $660 in room revenue and $455 after a 15% percentage charge, $90 turnover and $16 supplies. The illustrated opportunity cost is $255 lower than the $710 strong-date example. This does not mean the softer dates will book or that the stronger dates will achieve $240; both are scenarios for comparing choices.</p>"
+      },
+      {
+        "heading": "How can an owner block avoid creating an awkward gap?",
+        "html": "<figure><img src=\"/blog/short-stay-owner-use-blocked-dates-net-return/calendar-shape.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative calendar showing an owner stay placed beside an existing booking instead of leaving a one-night orphan gap.\"><figcaption>Calendar shape matters. Where possible, compare adjacent dates before confirming an owner block.</figcaption></figure><p>A four-night owner stay can damage more than four nights if it strands a one-night gap that cannot satisfy the normal minimum stay. When dates are flexible, placing the owner stay beside an existing booking or maintenance block can preserve a longer bookable run. PriceLabs documents minimum-stay rules designed to prevent or handle orphan gaps.</p><p>Block or unblock availability in the property management system or booking channel that controls the calendar. PriceLabs states that it reads availability but does not manage it. Airbnb also advises hosts to keep availability current and allows hosts to mark nights available or blocked. Confirm that the change has reached every connected channel before making travel plans.</p>"
+      },
+      {
+        "heading": "What owner-use process gives control without daily calendar work?",
+        "html": "<figure><img src=\"/blog/short-stay-owner-use-blocked-dates-net-return/owner-use-workflow.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative owner-use workflow from tentative request and opportunity-cost estimate to confirmed block, cleaning and monthly reporting.\"><figcaption>A simple approval trail protects the calendar while keeping the final owner decision visible.</figcaption></figure><p>Agree four rules with the manager: how far ahead to request personal dates, whether a tentative hold expires, who confirms the final block, and how cleaning, linen and access are handled. Add an exception rule for dates already booked or showing unusually strong demand. A manager can then compare alternatives and update every channel without repeated owner instructions.</p><p>The monthly owner report should separate guest-booked nights, owner-blocked nights, maintenance blocks and truly available nights. Otherwise an owner block may distort occupancy and make pricing performance harder to read; PriceLabs notes that some integrations count blocked dates as booked in performance metrics. <a href=\"/owners/#owner-enquiry\">Discuss your Sydney property with ProHouse</a> and ask how owner stays, calendar changes and reporting would be documented.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Airbnb: mark host calendar nights available or blocked",
+        "url": "https://www.airbnb.com/help/article/447"
+      },
+      {
+        "label": "PriceLabs: availability is managed in the PMS or booking channel",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/availability-management"
+      },
+      {
+        "label": "PriceLabs: prevent gaps with minimum-stay settings",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/preventing-gaps"
+      },
+      {
+        "label": "PriceLabs: treatment of blocked dates in performance metrics",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/performance-metrics"
+      },
+      {
+        "label": "ProHouse property management for owners",
+        "url": "/owners/"
+      }
+    ],
+    "cta": {
+      "label": "Discuss my property",
+      "url": "/owners/#owner-enquiry"
+    }
+  },
+  {
     "slug": "do-you-tap-off-sydney-ferry",
     "title": "Do you tap off the ferry in Sydney? Manly and Watsons Bay compared",
     "category": "Sydney stay guides",
