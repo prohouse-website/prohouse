@@ -1,3 +1,4 @@
+import { socialStudio } from './social-studio.js';
 import {checkGuestInbox} from './guest-automation.js';
 import { guestMessages } from './guest-messages.js';
 import { onRequestPost } from './survey.js';
@@ -107,6 +108,28 @@ export default {
       response.headers.set('X-Content-Type-Options', 'nosniff');
       response.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
       return response;
+    }
+    if (path === '/operations/social' || path === '/operations/social/index.html') {
+      return Response.redirect(new URL('/operations/social/' + url.search, url.origin), 308);
+    }
+    if (path.startsWith('/operations/social/')) {
+      const asset = await env.ASSETS.fetch(request);
+      const response = new Response(asset.body, asset);
+      response.headers.set('Cache-Control', 'no-store');
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      response.headers.set('X-Content-Type-Options', 'nosniff');
+      response.headers.set('Content-Security-Policy', "default-src 'self'; media-src blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+      return response;
+    }
+    if (path.startsWith('/api/social/')) {
+      return socialStudio(request, env, async () => {
+        const headers = new Headers();
+        const token = request.headers.get('Authorization');
+        if (!token) return false;
+        headers.set('Authorization', token);
+        const me = new Request(new URL('/api/rental-v2/owner/me', url), { headers });
+        return (await rentalV2(me, env)).ok;
+      });
     }
     if (path.startsWith('/api/guest-messages/')) {
       return guestMessages(request, env, async () => {

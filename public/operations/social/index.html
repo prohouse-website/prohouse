@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Social Studio | ProHouse Operations</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/operations/social/studio.css">
+  <script type="module" src="/operations/social/studio.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a href="/operations/" class="brand"><img src="/assets/prohouse-logo-transparent.png" alt="ProHouse"><span>Social Studio</span></a>
+    <a href="/operations/">← Operations</a>
+  </header>
+  <main>
+    <header class="hero">
+      <div><p>ProHouse</p><h1>Social Studio</h1><p>One dashboard. Three platforms.</p></div>
+      <button id="signout" class="secondary" hidden>Sign out</button>
+    </header>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section id="signin" class="panel signin" hidden>
+      <h2>Staff sign-in</h2>
+      <form id="login">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Sign in</button>
+      </form>
+      <a href="/operations/rental/">Set up or reset your ProHouse admin password</a>
+    </section>
+    <div id="desk" hidden>
+      <nav aria-label="Social Studio">
+        <button data-panel="create" aria-current="page">Create post</button>
+        <button data-panel="calendar">Calendar</button>
+        <button data-panel="accounts">Accounts</button>
+      </nav>
+      <section id="create" class="layout">
+        <form id="composer" class="panel">
+          <div class="section-head"><h2 id="composer-title">Create post</h2><span id="post-status" class="badge">Unsaved</span></div>
+          <label>Caption<textarea id="caption" rows="7" maxlength="5000" placeholder="Write your post"></textarea></label>
+          <label>Hashtags<textarea id="hashtags" rows="2" maxlength="1000" placeholder="#ProHouseAustralia"></textarea></label>
+          <button id="example" type="button" class="quiet">Use Sydney Airport example</button>
+          <fieldset>
+            <legend>Platforms</legend>
+            <div class="choices">
+              <label><input type="checkbox" name="platform" value="facebook"> Facebook</label>
+              <label><input type="checkbox" name="platform" value="instagram"> Instagram</label>
+              <label><input type="checkbox" name="platform" value="tiktok"> TikTok</label>
+            </div>
+          </fieldset>
+          <label>Media <small>MP4, MOV, JPEG, PNG or WebP · up to 25 MiB</small>
+            <input id="media" type="file" accept=".mp4,.mov,.jpg,.jpeg,.png,.webp">
+          </label>
+          <div id="attached" hidden>
+            <p id="media-name"></p>
+            <div class="actions"><button id="preview-media" type="button" class="secondary">Preview media</button><button id="remove-media" type="button" class="quiet">Remove media</button></div>
+            <div id="media-preview"></div>
+          </div>
+          <label>Planned date and time <small>Sydney time</small>
+            <input id="schedule" type="datetime-local" min="2000-01-01T00:00" max="2099-12-31T23:59">
+          </label>
+          <p class="muted">Plans appear on the calendar. Publishing is unavailable in Stage 1.</p>
+          <div class="actions">
+            <button id="save-draft" type="submit">Save draft</button>
+            <button id="save-plan" type="submit" class="secondary">Save plan</button>
+            <button id="delete-post" type="button" class="quiet" hidden>Delete post</button>
+          </div>
+        </form>
+        <aside class="panel">
+          <div class="section-head"><h2>Saved posts</h2><button id="new" class="secondary">New post</button></div>
+          <div id="posts" class="post-list"></div>
+          <div class="actions">
+            <button id="previous-posts" class="quiet" hidden>Previous</button>
+            <button id="more" class="quiet" hidden>Next</button>
+          </div>
+        </aside>
+      </section>
+      <section id="calendar" class="panel" hidden>
+        <div class="section-head"><div><h2 id="month-title">Calendar</h2><p class="muted">Sydney time</p></div>
+          <div class="actions"><button id="previous" class="secondary" aria-label="Previous month">←</button><button id="today" class="secondary">Today</button><button id="next" class="secondary" aria-label="Next month">→</button></div>
+        </div>
+        <div id="days" class="days" aria-label="Monthly calendar"></div>
+        <h3>Planned posts</h3>
+        <div id="events" class="post-list"></div>
+      </section>
+      <section id="accounts" class="panel" hidden>
+        <h2>Accounts</h2>
+        <div class="account-grid">
+          <article><h3>Facebook</h3><span class="badge">Not connected</span><p>Setup requires a Meta app, access to the ProHouse Facebook Page and Page publishing permission.</p></article>
+          <article><h3>Instagram</h3><span class="badge">Not connected</span><p>Setup requires a Meta app, an authorised professional account and content publishing permission.</p></article>
+          <article><h3>TikTok</h3><span class="badge">Not connected</span><p>Direct Post is subject to app approval and audit. TikTok excludes internal upload tools for accounts the team manages.</p></article>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
