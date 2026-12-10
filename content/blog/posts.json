@@ -1,5 +1,50 @@
 [
   {
+    "slug": "do-you-tap-off-sydney-ferry",
+    "title": "Do you tap off the ferry in Sydney? Manly and Watsons Bay compared",
+    "category": "Sydney stay guides",
+    "published": "2026-12-11",
+    "description": "Follow the taps from a Sydney train to Circular Quay, then see why arriving at Manly on the F1 is different from arriving at Watsons Bay on the F9.",
+    "intro": "On the F1 ferry between Circular Quay and Manly, tap on before boarding. When you step ashore, you can walk straight off. On the F9 to Watsons Bay, tap on before boarding and tap off when you arrive. Look for the route code on the departure board: more than one operator can serve the same destination.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "From the train to the wharf at Circular Quay",
+        "html": "<figure><img src=\"/blog/sydney-airport-t1-t2-t3-transfer/train.webp\" width=\"850\" height=\"638\" style=\"width:100%;height:auto\" alt=\"Rail platforms at Sydney Domestic Airport station.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Sydney_Domestic_Airport_terminal_platforms.jpg\">Orderinchaos, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>If you start at Domestic Airport or Wolli Creek, keep the card or device you used at the station handy. At Circular Quay, use it to leave the train gates. That closes the rail part of your journey. When you reach the wharf for your Sydney Ferries service, tap on again for the boat.</p><details><summary>I tapped on with my phone. Can I use the matching bank card?</summary><p>Keep using the phone. Even if both draw from the same bank account, Transport for NSW requires the same card or device to complete a trip. Take a physical card out of your wallet before tapping so the reader picks up the one you intend.</p></details>"
+      },
+      {
+        "heading": "At Manly Wharf, the F1 trip is already recorded",
+        "html": "<figure><img src=\"/blog/manly-wharf-to-manly-beach-walk/wharf.webp\" width=\"900\" height=\"674\" style=\"width:100%;height:auto\" alt=\"Blue Manly Wharf lettering above the terminal entrance beside its clock tower.\"><figcaption>Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Manly_Wharf.jpg\">Hpeterswald</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Resized and converted to WebP.</figcaption></figure><p>On the F1 there is only one possible destination after you board. Your tap at Circular Quay records the fare, so at Manly you can head through the wharf towards The Corso. The return is a new trip: tap on at Manly before boarding the F1 back to Circular Quay.</p><p>Check the service name before joining the queue. The F1 rule applies to that route. If your ticket or departure board names a different operator, follow its payment instructions. For the walk after the crossing, see <a href=\"/blog/manly-wharf-to-manly-beach-walk/\">how to get from Manly Wharf to the ocean beach</a>.</p>"
+      },
+      {
+        "heading": "At Watsons Bay, finish the F9 trip before your walk",
+        "html": "<figure><img src=\"/blog/watsons-bay-ferry-gap-or-camp-cove/wharf.webp\" width=\"850\" height=\"567\" style=\"width:100%;height:auto\" alt=\"Watsons Bay ferry wharf seen from the harbour.\"><figcaption><a href=\"https://commons.wikimedia.org/wiki/File:Sydney_Watsons_Bay_ferry_wharf_seen_from_the_northwest.jpg\">Ymblanter, Wikimedia Commons</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>Coming off the F9, keep your card or phone out until you have tapped off at the wharf. Forgetting the final tap can mean a default fare. If you return by F9, tap on again at Watsons Bay and tap off at Circular Quay.</p><p>Once you have left the wharf, the next decision is a good one: <a href=\"/blog/watsons-bay-ferry-gap-or-camp-cove/\">walk towards the ocean cliffs at The Gap or the harbour beach at Camp Cove</a>. Check your return service before setting off so you know which operator you are coming back with.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Transport for NSW — tapping on, transfers and the F1 exception",
+        "url": "https://transportnsw.info/tickets-fares/fares/tapping-on-tapping-off"
+      },
+      {
+        "label": "Transport for NSW — ferry operators and payment methods",
+        "url": "https://transportnsw.info/travel-info/ways-to-get-around/ferry/how-to-pay-for-your-ferry-trip"
+      },
+      {
+        "label": "Transport for NSW — F9 Watsons Bay",
+        "url": "https://transportnsw.info/routes/details/sydney-ferries-network/f9/090f9"
+      }
+    ],
+    "cta": {
+      "label": "Compare Sydney short stays",
+      "url": "/stays/"
+    },
+    "image": {
+      "src": "/blog/manly-wharf-to-manly-beach-walk/beach.webp",
+      "alt": "Sand, breaking waves and the curve of the Manly ocean beachfront."
+    }
+  },
+  {
     "slug": "short-stay-last-minute-discounts-net-return",
     "title": "Should you discount empty short-stay nights at the last minute?",
     "category": "Investor’s Corner",
