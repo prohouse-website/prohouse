@@ -1,5 +1,58 @@
 [
   {
+    "slug": "short-stay-weekly-discount-net-return",
+    "title": "Should a short-stay owner offer a weekly discount?",
+    "category": "Investor’s Corner",
+    "published": "2026-12-12",
+    "description": "Compare a weekly discount with shorter bookings using contribution, turnover costs and calendar risk—not nightly rate alone.",
+    "intro": "A weekly discount can improve net return when it converts seven uncertain nights into one booking and avoids an extra turnover. It can also give away strong dates that would have sold without the discount. The useful question is not whether the discounted nightly rate looks low; it is whether the expected booking contribution is better after costs and calendar risk.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Can a lower weekly rate leave more after costs?",
+        "html": "<figure><img src=\"/blog/short-stay-weekly-discount-net-return/seven-night-contribution.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Hypothetical seven-night weekly booking calculation showing room revenue, percentage charges, one turnover and stay supplies.\"><figcaption>Hypothetical example only. The calculation compares booking contribution before fixed property costs and tax.</figcaption></figure><p>Start with the whole booking, not ADR alone. For illustration only, suppose a seven-night booking averages $190 per night: $1,330 room revenue. After hypothetical percentage-based charges of 15% ($199.50), one $90 owner-paid turnover and $28 of stay-related supplies, it contributes $1,012.50 before fixed property costs and tax.</p><p>Now suppose a shorter-stay strategy averages $215 but sells six of the seven nights across two bookings: $1,290 room revenue. After hypothetical 15% charges ($193.50), two $90 turnovers and $24 of supplies, it contributes $892.50. In this scenario, the lower-rate weekly booking contributes $120 more. These are not ProHouse fees, a forecast or a promise that either pattern will occur.</p>"
+      },
+      {
+        "heading": "When is a weekly discount most useful?",
+        "html": "<figure><img src=\"/blog/short-stay-weekly-discount-net-return/soft-week-strong-week.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative calendar comparing a softer week suited to a length-of-stay offer with a strong-demand week kept at flexible pricing.\"><figcaption>Use demand and booking pace to decide where a weekly offer belongs instead of applying one percentage to every date.</figcaption></figure><p>A weekly offer is more useful when demand is soft, the booking replaces several likely short stays, or a second turnover would consume much of the higher room revenue. Airbnb’s host guidance says weekly discounts can help fill the calendar and reduce turnovers. That is a possible operational benefit, not evidence that every discounted week will earn more.</p><p>Ask the manager to compare the property’s booking pace, current gaps, average length of stay and day-of-week demand. PriceLabs defines average length of stay as booked nights divided by bookings and provides length-of-stay and booking-window reporting. Those measures help test whether seven-night demand actually exists for the property instead of copying a market-wide discount.</p>"
+      },
+      {
+        "heading": "When can the discount give away too much?",
+        "html": "<figure><img src=\"/blog/short-stay-weekly-discount-net-return/protect-strong-dates.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative pricing guardrail protecting strong weekend and event dates from an automatic weekly discount.\"><figcaption>A length-of-stay offer needs date-level guardrails so high-demand nights are not discounted by default.</figcaption></figure><p>A blanket weekly discount can reduce contribution when the dates already have strong booking pace, include a major event, or would probably sell as one longer booking at the normal price. It can also lock out later high-value demand. The right percentage therefore changes with season, lead time and the dates included.</p><p>Airbnb rule-sets allow length-of-stay discounts and trip-length requirements for selected dates. PriceLabs also supports length-of-stay pricing adjustments and per-night minimum and maximum prices for specified stay lengths. A professional manager can use those controls to protect strong dates, set a contribution floor and review exceptions rather than leaving one permanent discount untouched.</p>"
+      },
+      {
+        "heading": "What should the owner approve and review?",
+        "html": "<figure><img src=\"/blog/short-stay-weekly-discount-net-return/weekly-discount-review.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative owner review showing weekly discount rules, contribution floor, exceptions and monthly performance reporting.\"><figcaption>Clear guardrails let the manager act quickly while keeping the owner’s priorities and results visible.</figcaption></figure><p>Approve a framework rather than every quote: eligible date ranges, maximum discount, minimum contribution, maximum stay, cleaning or linen arrangements, and dates that need manual review. Require the manager to check how channel promotions combine with the weekly offer so the effective guest price and owner contribution are understood before publishing it.</p><p>The owner report should show discounted bookings separately, including nights, ADR, room revenue, turnover count, booking-related costs and estimated contribution. Compare them with similar available dates—not only with the highest nightly rate achieved elsewhere in the year. <a href=\"/owners/#owner-enquiry\">Discuss your Sydney property with ProHouse</a> and ask how length-of-stay pricing, approval limits and owner reporting would be managed.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Airbnb: weekly, monthly and trip-length discounts",
+        "url": "https://www.airbnb.com/help/article/1233"
+      },
+      {
+        "label": "Airbnb: using pricing tools and reducing turnovers",
+        "url": "https://www.airbnb.com/resources/hosting-homes/a/using-airbnb-pricing-tools-707"
+      },
+      {
+        "label": "PriceLabs: length-of-stay pricing adjustments",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/length-of-stay-pricing"
+      },
+      {
+        "label": "PriceLabs: booking and length-of-stay reporting metrics",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/a-complete-guide-to-report-builder-metrics"
+      },
+      {
+        "label": "ProHouse property management for owners",
+        "url": "/owners/"
+      }
+    ],
+    "cta": {
+      "label": "Discuss my property",
+      "url": "/owners/#owner-enquiry"
+    }
+  },
+  {
     "slug": "farm-cove-walk-mrs-macquaries-chair",
     "title": "How do you walk from Circular Quay to Mrs Macquarie’s Chair?",
     "category": "Sydney stay guides",
