@@ -1,5 +1,58 @@
 [
   {
+    "slug": "short-stay-calendar-availability-window-net-return",
+    "title": "How far ahead should a short-stay owner open the calendar?",
+    "category": "Investor’s Corner",
+    "published": "2026-12-13",
+    "description": "Choose a booking window using lead-time data, far-out price protection and clear owner-use rules instead of opening every date at one rate.",
+    "intro": "Opening more future dates can create booking opportunities, but a long calendar is not automatically a better calendar. Distant nights need prices that reflect uncertainty, known owner plans and enough oversight to stop an early booking from capturing a valuable period at an ordinary rate. The practical answer comes from the property’s booking window, not a universal number of months.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Does opening 12 months automatically improve net return?",
+        "html": "<figure><img src=\"/blog/short-stay-calendar-availability-window-net-return/far-out-contribution.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Hypothetical four-night far-out booking comparison using an ordinary rate and a protected rate with the same costs.\"><figcaption>Hypothetical booked scenarios only. A higher protected price can also reduce the chance of booking.</figcaption></figure><p>No. A longer availability window creates more chances to be seen, but the price and restrictions attached to those nights still matter. For illustration only, suppose four far-out nights book at $210: $840 room revenue. After hypothetical percentage-based charges of 15% ($126), one $90 owner-paid turnover and $16 of supplies, the booking contributes $608 before fixed property costs and tax.</p><p>If the same four nights booked at a protected $245 rate, the hypothetical contribution would be $727 after $147 of percentage charges and the same $106 of turnover and supplies: $119 more. That comparison does not predict demand or guarantee the higher rate will book. It shows why opening distant nights at an unreviewed flat price can be different from opening them with a revenue plan.</p>"
+      },
+      {
+        "heading": "Which booking-window measure should guide the decision?",
+        "html": "<figure><img src=\"/blog/short-stay-calendar-availability-window-net-return/booking-window-signal.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative booking-window chart separating typical lead time, early planners and last-minute reservations.\"><figcaption>Use the property’s distribution of booking lead times; one average can hide both early and last-minute demand.</figcaption></figure><p>Booking window is the number of days between reservation creation and check-in. PriceLabs reports both average and median booking window. The median is useful when a few very early reservations pull the average upwards, while the full distribution shows whether particular stay lengths or seasons arrive earlier.</p><p>Review the property’s own booking-window and pacing history by stay month, length of stay and channel. If most ordinary dates book inside 60 days but school holidays book much earlier, the owner does not need one blunt rule for the whole year. Historical patterns are evidence for setting guardrails, not a promise that future bookings will follow them.</p>"
+      },
+      {
+        "heading": "How can the calendar stay open without exposing strong dates?",
+        "html": "<figure><img src=\"/blog/short-stay-calendar-availability-window-net-return/rolling-calendar-guardrails.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative rolling 12-month calendar with ordinary dates, protected periods and owner blocks clearly separated.\"><figcaption>A rolling window can combine bookable inventory with protected pricing and confirmed owner blocks.</figcaption></figure><p>Airbnb lets hosts choose availability windows of 3, 6, 9, 12 or 24 months, and says nights automatically open as the window rolls forward. Nights manually marked open or blocked stay that way. That makes the opening horizon only one layer of control; the owner and manager still need to maintain exceptions.</p><p>For distant inventory, PriceLabs documents far-out pricing and minimum far-out prices, including stepped thresholds. A manager can combine those controls with event review, minimum-stay rules and owner-use blocks. Protect known high-demand periods before the rolling calendar reaches them, then review prices as demand becomes clearer rather than treating the first published rate as permanent.</p>"
+      },
+      {
+        "heading": "What owner oversight prevents calendar surprises?",
+        "html": "<figure><img src=\"/blog/short-stay-calendar-availability-window-net-return/calendar-oversight-workflow.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative owner oversight workflow from calendar horizon and exceptions to manager review, channel sync and reporting.\"><figcaption>Written responsibilities keep a rolling calendar useful without requiring the owner to watch it every day.</figcaption></figure><p>Agree who sets the availability window, who loads events and seasonal floors, how far ahead owner dates must be requested, and which bookings need manual approval. Add a regular check that the property management system and every connected channel show the same open and blocked nights. Airbnb recommends keeping calendars current and syncing multiple calendars to help avoid scheduling conflicts.</p><p>The owner report should show the active booking horizon, protected periods, owner blocks, far-out bookings and their effective ADR and estimated contribution. Record why exceptions were approved so the rules can improve without daily owner intervention. <a href=\"/owners/#owner-enquiry\">Discuss your Sydney property with ProHouse</a> and ask how calendar opening, dynamic pricing and owner approvals would be documented.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Airbnb: choose an availability window and preserve manual blocks",
+        "url": "https://www.airbnb.com/help/article/3611"
+      },
+      {
+        "label": "Airbnb: availability, preparation time and calendar syncing",
+        "url": "https://www.airbnb.com/resources/hosting-homes/a/updating-your-availability-708"
+      },
+      {
+        "label": "PriceLabs: far-out pricing and minimum far-out prices",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/far-out-prices"
+      },
+      {
+        "label": "PriceLabs: average and median booking-window metrics",
+        "url": "https://help.pricelabs.co/portal/en/kb/articles/a-complete-guide-to-report-builder-metrics"
+      },
+      {
+        "label": "ProHouse property management for owners",
+        "url": "/owners/"
+      }
+    ],
+    "cta": {
+      "label": "Discuss my property",
+      "url": "/owners/#owner-enquiry"
+    }
+  },
+  {
     "slug": "turrella-reserve-wolli-creek-fishway",
     "title": "What can you see at the Wolli Creek fishway in Turrella?",
     "category": "Sydney stay guides",
