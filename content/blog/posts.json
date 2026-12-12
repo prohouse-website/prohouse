@@ -1,5 +1,54 @@
 [
   {
+    "slug": "turrella-reserve-wolli-creek-fishway",
+    "title": "What can you see at the Wolli Creek fishway in Turrella?",
+    "category": "Sydney stay guides",
+    "published": "2026-12-13",
+    "description": "Find the old weir at Turrella Reserve, see how fish get upstream and watch the local preservation society’s footage before you visit.",
+    "intro": "Look for the rush of water at the old Henderson Street weir beside Turrella Reserve. Small native fish use the passage to move upstream. Even when the water hides the fish, a heron standing still above the channel can give away where the action is. For a short outing from Wolli Creek, make the fishway itself your destination.",
+    "sectionImages": true,
+    "image": {
+      "src": "/blog/wolli-creek-bushwalk-by-train/fishway.webp",
+      "alt": "Water running between rocks in the fish passage at the old Turrella weir."
+    },
+    "sections": [
+      {
+        "heading": "Start on the Turrella side of the creek",
+        "html": "<figure><img src=\"/blog/wolli-creek-bushwalk-by-train/weir.webp\" width=\"850\" height=\"565\" style=\"width:100%;height:auto\" alt=\"Still water and tree-lined banks seen from the old weir at Henderson Street in 2007.\"><figcaption>Still water and tree-lined banks seen from the old weir at Henderson Street in 2007. <a href=\"https://commons.wikimedia.org/wiki/File:Wolli_Creek.JPG\">Voren O’Brien, Wikimedia Commons</a>. Photographer’s public-domain release. Converted to WebP.</figcaption></figure><p>Put Turrella Reserve into your map. From the Turrella side, NSW National Parks directs walkers towards the railway via Hannam Street, Loftus Street or Reede Street, then across the footbridge. The photograph shows the view from the old weir in 2007, before the fishway was built. Look at the contrast between that quiet stretch of creek and the moving water at the crossing.</p><p>If you want a longer walk as well, use the <a href=\"/blog/wolli-creek-bushwalk-by-train/\">station and track guide</a> to choose your start and finish. For the fishway alone, you can retrace your approach.</p>"
+      },
+      {
+        "heading": "Look for the way upstream",
+        "html": "<figure><img src=\"/blog/wolli-creek-bushwalk-by-train/fishway.webp\" width=\"850\" height=\"531\" style=\"width:100%;height:auto\" alt=\"Water running between rocks in the fish passage at the old Turrella weir.\"><figcaption>Water running between rocks in the fish passage at the old Turrella weir. <a href=\"https://commons.wikimedia.org/wiki/File:Wolli_Creek_Fish_Ladder.jpg\">Uschnabel, Wikimedia Commons</a>. <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Converted to WebP.</figcaption></figure><p>A low weir can look like a small obstacle from the bank. For a fish moving between the saltier and fresher reaches of the creek, that drop interrupted the journey. A fishway replaced the former barrier in 2009. The close-up shows how the water passes between the rocks.</p><details><summary>Can you spot a fish moving against the current?</summary><p>Watch the <a href=\"https://www.youtube.com/watch?v=Lq-wzocd0B0\">2009 footage linked by the Wolli Creek Preservation Society</a>. Pick a fixed rock in the frame and watch the water beside it. That gives your eye a reference when a small fish moves upstream.</p></details>"
+      },
+      {
+        "heading": "Watch the bank as well as the water",
+        "html": "<figure><img src=\"/blog/wolli-creek-bushwalk-by-train/saltmarsh.webp\" width=\"640\" height=\"480\" style=\"width:100%;height:auto\" alt=\"Paddlers passing low saltmarsh plants and trees along Wolli Creek below Jackson Place.\"><figcaption>Paddlers passing low saltmarsh plants and trees along Wolli Creek below Jackson Place. <a href=\"https://commons.wikimedia.org/wiki/File:Wolli_Creek_Saltmarsh.JPG\">Uschnabel, Wikimedia Commons</a>. <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Converted to WebP.</figcaption></figure><p>The saltmarsh photograph is from below Jackson Place, elsewhere along the creek. It shows a different habitat on the same waterway. At the fishway itself, try looking above the channel: the preservation society has observed white-faced herons and egrets waiting for prey there. A bird may hold still for longer than you expect before it strikes.</p><p>If nothing is moving, give yourself a second look from the path before heading back. For another visit, NSW National Parks suggests early morning or dusk for spotting wildlife on the Wolli Creek track. Check park alerts and your return transport before choosing a late outing.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Wolli Creek Preservation Society — aquatic life and fishway footage",
+        "url": "https://wollicreek.org.au/about/plants-wildlife/aquatic/"
+      },
+      {
+        "label": "NSW National Parks — Turrella Reserve access",
+        "url": "https://www.nationalparks.nsw.gov.au/visit-a-park/parks/wolli-creek-regional-park/visitor-info"
+      },
+      {
+        "label": "NSW National Parks — wildlife along the walking track",
+        "url": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/wolli-creek-walking-track"
+      },
+      {
+        "label": "Current park alerts",
+        "url": "https://www.nationalparks.nsw.gov.au/visit-a-park/parks/wolli-creek-regional-park/local-alerts"
+      }
+    ],
+    "cta": {
+      "label": "Explore Wolli Creek stays",
+      "url": "/stays/"
+    }
+  },
+  {
     "slug": "short-stay-weekly-discount-net-return",
     "title": "Should a short-stay owner offer a weekly discount?",
     "category": "Investor’s Corner",
@@ -702,15 +751,15 @@
     "sections": [
       {
         "heading": "Which entrance suits your outing?",
-        "html": "<img src=\"/blog/wolli-creek-bushwalk-by-train/park-access.svg\" alt=\"Two ways in: Bardwell Park Station via Fauna Street to Girrahween picnic area, or Turrella Station via the footbridge to Turrella Reserve.\" width=\"640\" height=\"480\" style=\"max-width:100%;height:auto\"><p><strong>For a picnic first:</strong> from Bardwell Park, head north on Hartill-Law Avenue, turn right into Fauna Street and look for the park path at the end. Girrahween gives you a place to stop under the trees before deciding how far to walk.</p><p><strong>For a reserve start:</strong> approach Turrella Reserve from the Turrella side via the footbridge by the railway. Open the National Parks visitor map before leaving the station so you can pick up the walking track inside the reserve.</p>"
+        "html": "<figure><img src=\"/blog/wolli-creek-bushwalk-by-train/weir.webp\" width=\"850\" height=\"565\" style=\"width:100%;height:auto\" alt=\"Still water and tree-lined banks seen from the old weir at Henderson Street in 2007.\"><figcaption>Still water and tree-lined banks seen from the old weir at Henderson Street in 2007. <a href=\"https://commons.wikimedia.org/wiki/File:Wolli_Creek.JPG\">Voren O’Brien, Wikimedia Commons</a>. Photographer’s public-domain release. Converted to WebP.</figcaption></figure><img src=\"/blog/wolli-creek-bushwalk-by-train/park-access.svg\" alt=\"Two ways in: Bardwell Park Station via Fauna Street to Girrahween picnic area, or Turrella Station via the footbridge to Turrella Reserve.\" width=\"640\" height=\"480\" style=\"max-width:100%;height:auto\"><p><strong>For a picnic first:</strong> from Bardwell Park, head north on Hartill-Law Avenue, turn right into Fauna Street and look for the park path at the end. Girrahween gives you a place to stop under the trees before deciding how far to walk.</p><p><strong>For a reserve start:</strong> approach Turrella Reserve from the Turrella side via the footbridge by the railway. Open the National Parks visitor map before leaving the station so you can pick up the walking track inside the reserve.</p>"
       },
       {
         "heading": "How much walking should you allow for?",
-        "html": "<p>NSW National Parks lists the Wolli Creek walking track as 2 km one way and suggests 20–30 minutes on the track. That estimate excludes the train, the streets between the station and park, picnic stops and your return. Turrella Reserve is an access point partway along the walk, so the full-track figure also differs from a station-to-station distance.</p><p>For a short outing, start at the picnic area, set a turnaround time and retrace your steps. If you want to finish at a different station, save both station approaches before you start and plan the return service separately.</p>"
+        "html": "<figure><img src=\"/blog/wolli-creek-bushwalk-by-train/fishway.webp\" width=\"850\" height=\"531\" style=\"width:100%;height:auto\" alt=\"Water running between rocks in the fish passage at the old Turrella weir.\"><figcaption>Water running between rocks in the fish passage at the old Turrella weir. <a href=\"https://commons.wikimedia.org/wiki/File:Wolli_Creek_Fish_Ladder.jpg\">Uschnabel, Wikimedia Commons</a>. <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Converted to WebP.</figcaption></figure><p>NSW National Parks lists the Wolli Creek walking track as 2 km one way and suggests 20–30 minutes on the track. That estimate excludes the train, the streets between the station and park, picnic stops and your return. Turrella Reserve is an access point partway along the walk, so the full-track figure also differs from a station-to-station distance.</p><p>For a short outing, start at the picnic area, set a turnaround time and retrace your steps. If you want to finish at a different station, save both station approaches before you start and plan the return service separately.</p><p>For a shorter outing built around one stop, see <a href=\"/blog/turrella-reserve-wolli-creek-fishway/\">what to look for at the Turrella fishway</a>.</p>"
       },
       {
         "heading": "Would it work with a suitcase or pram?",
-        "html": "<p>The track is Grade 3. Parts are rocky and narrow, with short steep sections and steps, including rock steps near Jackson Place. A wheeled suitcase or pram would make those sections difficult. For a picnic-only outing, check access to the picnic area separately before choosing an entrance.</p><p>Check <a href=\"https://www.nationalparks.nsw.gov.au/visit-a-park/parks/wolli-creek-regional-park/local-alerts\">current park alerts</a> and use the <a href=\"https://transportnsw.info/trip\">Transport for NSW Trip Planner</a> for your travel date. If you are also planning meals around your train journey, the <a href=\"/blog/wolli-creek-stay-groceries-food-transport/\">Wolli Creek local guide</a> lists grocery stops near the station.</p>"
+        "html": "<figure><img src=\"/blog/wolli-creek-bushwalk-by-train/saltmarsh.webp\" width=\"640\" height=\"480\" style=\"width:100%;height:auto\" alt=\"Paddlers passing low saltmarsh plants and trees along Wolli Creek below Jackson Place.\"><figcaption>Paddlers passing low saltmarsh plants and trees along Wolli Creek below Jackson Place. <a href=\"https://commons.wikimedia.org/wiki/File:Wolli_Creek_Saltmarsh.JPG\">Uschnabel, Wikimedia Commons</a>. <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Converted to WebP.</figcaption></figure><p>The track is Grade 3. Parts are rocky and narrow, with short steep sections and steps, including rock steps near Jackson Place. A wheeled suitcase or pram would make those sections difficult. For a picnic-only outing, check access to the picnic area separately before choosing an entrance.</p><p>Check <a href=\"https://www.nationalparks.nsw.gov.au/visit-a-park/parks/wolli-creek-regional-park/local-alerts\">current park alerts</a> and use the <a href=\"https://transportnsw.info/trip\">Transport for NSW Trip Planner</a> for your travel date. If you are also planning meals around your train journey, the <a href=\"/blog/wolli-creek-stay-groceries-food-transport/\">Wolli Creek local guide</a> lists grocery stops near the station.</p>"
       }
     ],
     "sources": [
@@ -730,7 +779,9 @@
     "cta": {
       "label": "Explore Wolli Creek stays",
       "url": "/stays/"
-    }
+    },
+    "sectionImages": true,
+    "modified": "2026-12-13"
   },
   {
     "slug": "wolli-creek-private-room-ensuite-bathroom",
