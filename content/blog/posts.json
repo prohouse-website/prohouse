@@ -1,5 +1,54 @@
 [
   {
+    "slug": "sydney-qvb-rainy-day-clocks",
+    "title": "What can you see inside Sydney’s Queen Victoria Building on a rainy day?",
+    "category": "Sydney stay guides",
+    "published": "2026-12-14",
+    "description": "Take a free indoor walk from Town Hall through the QVB. Find the glass dome and use two photo clues to tell its hanging clocks apart.",
+    "intro": "Start at Town Hall station and follow the underground connection to the Queen Victoria Building. Entry is free. For a short indoor outing, find the glass dome, then head upstairs to see the two hanging clocks: the Royal Clock has a castle on top, while the Great Australian Clock has a gold dome. You can see all three without going back out into the rain.",
+    "sectionImages": true,
+    "image": {
+      "src": "/blog/sydney-qvb-rainy-day-clocks/australian.webp",
+      "alt": "The Great Australian Clock hangs beneath the glass roof, with a gold dome above its painted tiers."
+    },
+    "sections": [
+      {
+        "heading": "From Town Hall, find the middle of the building",
+        "html": "<figure><img src=\"/blog/sydney-qvb-rainy-day-clocks/arcade.webp\" width=\"638\" height=\"850\" style=\"width:100%;height:auto\" alt=\"Patterned tiles lead past shopfronts and a staircase on the QVB ground floor.\"><figcaption>Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Interior_of_Queen_Victoria_Building_ground_level.jpg\">Kgbo</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>The QVB takes up the block between Druitt and Market streets at 455 George Street. If you arrive by train, follow the QVB signs from Town Hall. Once you reach the ground-floor arcade, walk towards the centre and look up. The glass overhead is the inside of the central dome. The copper covering you see from the street is its outer shell.</p><p>Beside the dome, look for the original nineteenth-century staircase. The patterned tiles are worth a look from ground level first: once you head up to the galleries, the arches and railings become the foreground. Check the <a href=\"https://www.qvb.com.au/opening-hours\">upper-floor opening hours for your day</a> if you want to start early.</p>"
+      },
+      {
+        "heading": "Look towards the Town Hall end for the Royal Clock",
+        "html": "<figure><img src=\"/blog/sydney-qvb-rainy-day-clocks/royal.webp\" width=\"850\" height=\"649\" style=\"width:100%;height:auto\" alt=\"The Royal Clock hangs between the upper galleries with a castle above its clock faces.\"><figcaption>Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Interior_of_Queen_Victoria_Building_with_Royal_Clock%2C_Sydney_02.jpg\">Kgbo</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>On the upper gallery, look along the southern half of the arcade towards Druitt Street. The clock hangs over the open space between the two rows of shops. Start with its silhouette: four little corner turrets and a dark, flat-topped castle sit above a much lighter clock case.</p><details><summary>A detail to find before you move on</summary><p>Cover the clock face in the photograph with your thumb. The castle is still enough to identify it. Now look past it at the ribs of the glass roof: from the end of the gallery they frame the clock almost symmetrically.</p></details>"
+      },
+      {
+        "heading": "Walk towards Market Street for the Great Australian Clock",
+        "html": "<figure><img src=\"/blog/sydney-qvb-rainy-day-clocks/australian.webp\" width=\"850\" height=\"638\" style=\"width:100%;height:auto\" alt=\"The Great Australian Clock hangs beneath the glass roof, with a gold dome above its painted tiers.\"><figcaption>Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Interior_of_Queen_Victoria_Building_with_Great_Australian_Clock_08.jpg\">Chris Olszewski</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and converted to WebP.</figcaption></figure><p>Cross back past the centre towards the northern end. This clock is rounder, with a gold dome and bands of painted scenes. Look once from the end of the gallery for the whole shape, then from the side for the pictures around its body. The second angle is worth the few extra steps.</p><p>If the rain keeps falling, retrace the indoor route to Town Hall. If it clears and the harbour is next, the <a href=\"/blog/circular-quay-opera-house-walk/\">Circular Quay to Opera House guide</a> picks up at the waterfront. The QVB is the city-centre stop on that plan; Circular Quay is a separate destination.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "QVB — architecture and central dome",
+        "url": "https://www.qvb.com.au/about"
+      },
+      {
+        "label": "QVB — getting here",
+        "url": "https://www.qvb.com.au/directions/getting-here"
+      },
+      {
+        "label": "QVB — opening hours",
+        "url": "https://www.qvb.com.au/opening-hours"
+      },
+      {
+        "label": "NSW Government — address and free entry",
+        "url": "https://www.nsw.gov.au/visiting-and-exploring-nsw/locations-and-attractions/queen-victoria-building"
+      }
+    ],
+    "cta": {
+      "label": "Explore Sydney short stays",
+      "url": "/stays/"
+    }
+  },
+  {
     "slug": "short-stay-calendar-availability-window-net-return",
     "title": "How far ahead should a short-stay owner open the calendar?",
     "category": "Investor’s Corner",
