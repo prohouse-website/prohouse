@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+  <title id="title">Inputs for reviewing a maintenance reserve</title>
+  <desc id="desc">Repair history, replacement dates, insurance excesses and access risk feed a quarterly reserve review.</desc>
+  <rect width="800" height="420" rx="28" fill="#f7f3ec"/>
+  <text x="54" y="58" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#34291f">Size the reserve from property evidence</text>
+  <text x="54" y="88" font-family="Arial,sans-serif" font-size="15" fill="#6f6256">Review the inputs as the home and its equipment age</text>
+  <g font-family="Arial,sans-serif" font-size="15" fill="#34291f">
+    <g transform="translate(54 132)"><rect width="210" height="76" rx="16" fill="#fff" stroke="#d8cbbd"/><circle cx="39" cy="38" r="22" fill="#f4dfd0"/><path d="M30 30h18M30 38h18M30 46h12" stroke="#b9623d" stroke-width="4" stroke-linecap="round"/><text x="74" y="34" font-weight="700">12–24 month history</text><text x="74" y="56" fill="#6f6256">Invoices and repeat faults</text></g>
+    <g transform="translate(54 226)"><rect width="210" height="76" rx="16" fill="#fff" stroke="#d8cbbd"/><circle cx="39" cy="38" r="22" fill="#e7efe8"/><path d="M27 33h24v19H27zM33 26v10M45 26v10" fill="none" stroke="#4f8660" stroke-width="4"/><text x="74" y="34" font-weight="700">Replacement dates</text><text x="74" y="56" fill="#6f6256">Assets nearing end of life</text></g>
+    <g transform="translate(536 132)"><rect width="210" height="76" rx="16" fill="#fff" stroke="#d8cbbd"/><circle cx="39" cy="38" r="22" fill="#dce6ef"/><path d="M39 24v28M28 33h22" stroke="#56728a" stroke-width="4" stroke-linecap="round"/><text x="74" y="34" font-weight="700">Insurance excess</text><text x="74" y="56" fill="#6f6256">Cover and exclusions vary</text></g>
+    <g transform="translate(536 226)"><rect width="210" height="76" rx="16" fill="#fff" stroke="#d8cbbd"/><circle cx="39" cy="38" r="22" fill="#f3e8bd"/><path d="M39 24v14l10 7M25 38h5M48 38h5" fill="none" stroke="#8a7329" stroke-width="4" stroke-linecap="round"/><text x="74" y="34" font-weight="700">Access and urgency</text><text x="74" y="56" fill="#6f6256">Timing can affect cost</text></g>
+  </g>
+  <path d="M282 169h78M282 264h78M440 169h78M440 264h78" stroke="#aa9b89" stroke-width="3" stroke-dasharray="7 7"/>
+  <g transform="translate(360 136)" font-family="Arial,sans-serif"><rect width="80" height="160" rx="20" fill="#34291f"/><path d="M24 42h32v50H24z" fill="#e7efe8"/><path d="M31 56h18M31 67h18M31 78h12" stroke="#4f8660" stroke-width="4" stroke-linecap="round"/><text x="40" y="118" text-anchor="middle" font-size="13" fill="#fff">Quarterly</text><text x="40" y="138" text-anchor="middle" font-size="13" fill="#fff">review</text></g>
+  <text x="54" y="373" font-family="Arial,sans-serif" font-size="14" fill="#6f6256">A provisional amount should change when real evidence changes.</text>
+</svg>
