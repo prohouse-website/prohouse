@@ -1,5 +1,58 @@
 [
   {
+    "slug": "short-stay-maintenance-reserve-owner-oversight",
+    "title": "Should a short-stay owner keep a maintenance reserve?",
+    "category": "Investor’s Corner",
+    "published": "2026-12-15",
+    "description": "Build a property-specific maintenance reserve from real costs, planned replacements and clear manager authority—not a generic percentage of revenue.",
+    "intro": "A maintenance reserve does not make repairs cheaper or increase profit by itself. It separates cash for irregular property costs before a failure forces a rushed funding decision. For a short-stay owner, the useful question is how much liquidity this property needs, which jobs the manager may authorise, and what evidence the owner receives afterwards.",
+    "sectionImages": true,
+    "sections": [
+      {
+        "heading": "Does a reserve improve net return?",
+        "html": "<figure><img src=\"/blog/short-stay-maintenance-reserve-owner-oversight/reserve-cash-flow.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Hypothetical maintenance reserve growing across twelve bookings before funding a washing-machine repair.\"><figcaption>Hypothetical cash-flow example only. Moving money into a reserve is not an expense saving or an investment return.</figcaption></figure><p>Not directly. A reserve is an owner’s cash allocation, not extra revenue. For illustration only, suppose an owner transfers $65 after each of 12 occupied bookings into a separate maintenance balance. The reserve reaches $780. A later washing-machine repair costs a hypothetical $640, leaving $140 available.</p><p>The property still incurred the same $640 economic cost whether it came from the reserve or the owner’s everyday account. The difference is timing and readiness: the manager can follow an agreed process without waiting for the owner to find unexpected cash. This example is not a forecast, a recommended reserve amount or a guarantee that $780 will cover the next repair.</p>"
+      },
+      {
+        "heading": "Which costs belong in the maintenance plan?",
+        "html": "<figure><img src=\"/blog/short-stay-maintenance-reserve-owner-oversight/cost-buckets.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative maintenance plan separating routine upkeep, irregular repairs, planned replacements and safety work.\"><figcaption>Separate predictable operating work from irregular repairs and longer-term replacements so one total does not hide the reason for spending.</figcaption></figure><p>Use four property-specific buckets: routine upkeep, irregular repairs, planned replacement of worn assets, and safety or compliance work. Cleaning between stays is an ordinary operating cost; a broken lock, failed appliance or water leak is an irregular event; replacing an ageing mattress or appliance can be planned. Safety-critical work should follow its legal and technical requirements rather than wait for a financial target.</p><p>Do not assume every payment has the same tax treatment. The Australian Taxation Office distinguishes repairs and maintenance from capital expenses and improvements. Its guidance says a repair generally restores an item, while maintenance prevents or fixes deterioration; an improvement can be capital. Keep invoices and ask a registered tax agent how the facts apply to the owner.</p>"
+      },
+      {
+        "heading": "How should the owner set the reserve amount?",
+        "html": "<figure><img src=\"/blog/short-stay-maintenance-reserve-owner-oversight/reserve-inputs.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative reserve review combining property repair history, asset replacement dates, insurance excesses and access risks.\"><figcaption>Build the reserve from this property’s evidence and review it as assets age or operating conditions change.</figcaption></figure><p>Start with 12 to 24 months of invoices if they exist. Separate one-off damage from repeat failures, list assets nearing replacement, note applicable insurance excesses, and consider whether restricted access or after-hours attendance makes a fault more expensive to resolve. New owners without history can begin with an explicit provisional amount and revise it as real costs arrive.</p><p>Review the balance and assumptions at least quarterly and after a material repair. A manager should show amounts transferred in, jobs paid, commitments already approved and the remaining available balance. The reserve should not be presented as a percentage that suits every property, and it cannot guarantee that a major failure will be fully funded.</p>"
+      },
+      {
+        "heading": "What authority should a professional manager have?",
+        "html": "<figure><img src=\"/blog/short-stay-maintenance-reserve-owner-oversight/approval-workflow.svg\" width=\"800\" height=\"420\" style=\"width:100%;height:auto\" alt=\"Illustrative maintenance workflow from fault report through urgency check, owner authority, qualified trade and documented close-out.\"><figcaption>Written authority can speed up urgent decisions while preserving owner visibility and evidence.</figcaption></figure><p>Agree an emergency definition, a routine spending limit, the jobs that always need owner approval, and who may engage a contractor. NSW Government guidance says specialist work such as electrical wiring, plumbing, gasfitting, air-conditioning and refrigeration requires appropriate licensing. Fire and Rescue NSW says residential buildings where people sleep must have smoke alarms, with at least one working alarm on every level. Those controls take priority over a reserve threshold.</p><p>For each completed job, the owner report should include the fault, urgency, approval path, supplier, licence check where relevant, invoice, before-and-after evidence, any warranty and the reserve balance. Repeated faults should trigger a repair-versus-replace review. <a href=\"/owners/#owner-enquiry\">Discuss your Sydney property with ProHouse</a> and ask how maintenance authority, qualified suppliers and owner reporting would be documented.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "ATO: repair and maintenance expenses",
+        "url": "https://www.ato.gov.au/individuals-and-families/investments-and-assets/property-and-land/residential-rental-properties/rental-expenses/repair-and-maintenance-expenses"
+      },
+      {
+        "label": "ATO: work out the category of rental upkeep expenses",
+        "url": "https://www.ato.gov.au/individuals-and-families/investments-and-assets/property-and-land/residential-rental-properties/rental-expenses/repair-and-maintenance-expenses/work-out-the-category-of-your-rental-upkeep-expenses"
+      },
+      {
+        "label": "NSW Government: check a contractor or tradesperson is qualified",
+        "url": "https://www.nsw.gov.au/housing-and-construction/building-or-renovating-a-home/preparing/checking-your-contractor-or-tradesperson-qualified"
+      },
+      {
+        "label": "Fire and Rescue NSW: smoke alarm law",
+        "url": "https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/smoke-alarms/smoke-alarms-what-is-the-law"
+      },
+      {
+        "label": "ProHouse property management for owners",
+        "url": "/owners/"
+      }
+    ],
+    "cta": {
+      "label": "Discuss my property",
+      "url": "/owners/#owner-enquiry"
+    }
+  },
+  {
     "slug": "sydney-qvb-rainy-day-clocks",
     "title": "What can you see inside Sydney’s Queen Victoria Building on a rainy day?",
     "category": "Sydney stay guides",
