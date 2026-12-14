@@ -1,5 +1,54 @@
 [
   {
+    "slug": "sydney-hyde-park-st-james-to-museum",
+    "title": "How do you walk through Sydney’s Hyde Park from St James to Museum?",
+    "category": "Sydney stay guides",
+    "published": "2026-12-15",
+    "description": "Follow a Sydney CBD walk from St James to Museum via the Archibald Fountain, the fig avenue and the Anzac Memorial, with photographs to recognise each stop.",
+    "intro": "Start at St James Station, find the Archibald Fountain in Hyde Park North, then follow the central avenue south. Cross Park Street at the lights and continue to the Pool of Reflection and the Anzac Memorial. Museum is the closest station to the finish. The pleasure of walking it in this direction is the change of scene: a fountain made to be circled, a canopy to walk beneath, then a quiet place to stop.",
+    "sectionImages": true,
+    "image": {
+      "src": "/blog/sydney-hyde-park-st-james-to-museum/stop-0.webp",
+      "alt": "Bronze figures and arcs of water in the Archibald Fountain, with the sunlit towers of St Mary’s Cathedral behind them."
+    },
+    "sections": [
+      {
+        "heading": "At the fountain, find the cathedral in the frame",
+        "html": "<figure><img src=\"/blog/sydney-hyde-park-st-james-to-museum/stop-0.webp\" width=\"820\" height=\"499\" loading=\"lazy\" style=\"width:100%;height:auto\" alt=\"Bronze figures and arcs of water in the Archibald Fountain, with the sunlit towers of St Mary’s Cathedral behind them.\"><figcaption>The cathedral makes a useful landmark when you circle the fountain. Photo by Dicklyon via <a href=\"https://commons.wikimedia.org/wiki/File:Archibald_Memorial_Fountain_and_St_Mary%27s_Cathedral%2C_Hyde_Park_Sydney.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and compressed.</figcaption></figure><p>From St James, head into the northern half of the park and look for the meeting of the avenues at Birubi Circle. Walk around the basin until the spires of St Mary’s Cathedral line up behind it. Move a few steps along the rim and the bronze figures overlap differently. This is a good place to linger if you only want the first part of the walk.</p><details><summary>Which figure stands above the water jets?</summary><p>Look for Apollo on the tall central pedestal. The City of Sydney also identifies Diana, Pan and the Minotaur among the figures below. Try finding them from the path before checking the City’s fountain guide.</p></details>"
+      },
+      {
+        "heading": "Take the fig avenue and look back once",
+        "html": "<figure><img src=\"/blog/sydney-hyde-park-st-james-to-museum/stop-1.webp\" width=\"820\" height=\"547\" loading=\"lazy\" style=\"width:100%;height:auto\" alt=\"Looking along the paved avenue beneath arching trees towards the jets of the Archibald Fountain.\"><figcaption>Looking back towards the fountain gives you the reverse view of the route. Photo by Bidgee via <a href=\"https://commons.wikimedia.org/wiki/File:Hyde_Park_looking_down_towards_the_Archibald_Fountain.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/au/\">CC BY-SA 3.0 Australia</a>. Resized and compressed.</figcaption></figure><p>Leave the fountain along the broad path heading south. Once you are under the trees, turn around: the avenue frames the fountain at its far end. This is the photograph to try if the basin itself felt too busy. The tree canopy and the straight path give you a subject even when the fountain is small in the frame.</p><p>Park Street breaks the walk in two. Use the signalised crossing to enter Hyde Park South. If the weather turns and you would prefer an indoor stop, turn west along Park Street towards George Street for the <a href=\"/blog/sydney-qvb-rainy-day-clocks/\">two clocks inside the Queen Victoria Building</a>.</p>"
+      },
+      {
+        "heading": "Arrive by the reflection pool, then choose your finish",
+        "html": "<figure><img src=\"/blog/sydney-hyde-park-st-james-to-museum/stop-2.webp\" width=\"820\" height=\"615\" loading=\"lazy\" style=\"width:100%;height:auto\" alt=\"The Anzac Memorial seen from its southern approach, with a descending walkway between two water features.\"><figcaption>Walk around the memorial to see its southern approach, pictured here. Photo by <a href=\"https://keepactive.com.au/\">KeepActive Australia</a> via <a href=\"https://commons.wikimedia.org/wiki/File:Anzac_Memorial_and_Pool_of_Reflection%2C_Hyde_Park%2C_Sydney.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized and compressed.</figcaption></figure><p>Approaching from the north brings you to the Pool of Reflection before the memorial. Pause at the end of the pool to see the building across the water. For a short outdoor outing, continue around the exterior and finish at Museum Station. For a quieter indoor visit, check the memorial’s opening information and allow time for the Hall of Memory.</p><p>Inside the hall, look up at the stars across the dome. If stairs are a consideration, consult the memorial’s getting-here guide before choosing an entrance. Museum Station is the closest rail option, so there is no need to retrace the avenue to St James.</p>"
+      }
+    ],
+    "sources": [
+      {
+        "label": "City of Sydney · Archibald Memorial Fountain",
+        "url": "https://www.cityofsydney.nsw.gov.au/fountains-and-water-features/archibald-memorial-fountain"
+      },
+      {
+        "label": "Anzac Memorial · getting here and accessible entrances",
+        "url": "https://www.anzacmemorial.nsw.gov.au/plan-your-visit/getting-memorial"
+      },
+      {
+        "label": "Anzac Memorial · hours and admission",
+        "url": "https://www.anzacmemorial.nsw.gov.au/hours-and-admission"
+      },
+      {
+        "label": "Anzac Memorial · the Hall of Memory",
+        "url": "https://www.anzacmemorial.nsw.gov.au/explore-memorial/hall-memory"
+      }
+    ],
+    "cta": {
+      "label": "Explore Sydney short stays",
+      "url": "/stays/"
+    }
+  },
+  {
     "slug": "short-stay-maintenance-reserve-owner-oversight",
     "title": "Should a short-stay owner keep a maintenance reserve?",
     "category": "Investor’s Corner",
