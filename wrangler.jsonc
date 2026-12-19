@@ -120,6 +120,17 @@
         "database_id": "9e99d3d9-221a-46a7-b958-09261129655c",
         "migrations_dir": "migrations",
         "preview_database_id": "9e99d3d9-221a-46a7-b958-09261129655c"
+      },
+      {
+        "binding": "SOCIAL_DB",
+        "database_name": "prohouse-social-studio-preview",
+        "database_id": "667ced43-cad5-48d9-8dcf-d1822918b0b4"
+      }
+    ],
+    "r2_buckets": [
+      {
+        "binding": "SOCIAL_MEDIA",
+        "bucket_name": "prohouse-social-studio-preview"
       }
     ]
   },
@@ -142,9 +153,19 @@
       "database_id": "713bac7f-7f86-4e1d-b056-3fe60fac8ae9",
       "migrations_dir": "migrations",
       "preview_database_id": "9e99d3d9-221a-46a7-b958-09261129655c"
+    },
+    {
+      "binding": "SOCIAL_DB",
+      "database_name": "prohouse-social-studio"
     }
   ],
   "compatibility_flags": [
     "global_fetch_strictly_public"
+  ],
+  "r2_buckets": [
+    {
+      "binding": "SOCIAL_MEDIA",
+      "bucket_name": "prohouse-social-studio"
+    }
   ]
 }
