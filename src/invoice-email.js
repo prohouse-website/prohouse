@@ -77,9 +77,9 @@ export async function sendInvoice(request,env,sendFetch=fetch){
  const key='prohouse-invoice/'+await digestHex(JSON.stringify(invoice));
  const promo=invoice.includePromo?'\n\n'+DIRECT_SLOGAN+'\nBook your next stay: '+DIRECT_BOOKING_URL+'\n\nTo stop receiving marketing offers, reply to this email with unsubscribe in the subject line.':'';
  const payload={
-  from:'ProHouse <no-reply@prohouse.com.au>',
+  from:'ProHouse Australia <no-reply@prohouse.com.au>',
   to:[invoice.email],
-  cc:[office],
+  bcc:[office],
   reply_to:office,
   subject:'ProHouse '+invoice.doctype.toLowerCase()+' '+invoice.number,
   text:'Hi '+invoice.guest+',\n\nPlease find attached your '+invoice.doctype.toLowerCase()+' for your stay with ProHouse from '+formatDate(invoice.checkin)+' to '+formatDate(invoice.checkout)+'.\n\nInvoice number: '+invoice.number+'\nTotal: '+money+' AUD\n\nThank you for staying with us. If you have any questions, please reply to this email.'+promo+'\n\nKind regards,\nProHouse Australia\nwww.prohouse.com.au',

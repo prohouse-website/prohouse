@@ -37,7 +37,7 @@ export function invoicePage(nonce,issuer) {
 <fieldset><legend>Invoice details</legend><div class="fields">
 <label>Invoice number<input id="number" required maxlength="80"></label><label>Issue date<input type="date" id="issue" required></label>
 <label class="full">Guest name<input id="guest" required maxlength="160" placeholder="Full name"></label>
-<label class="full">Guest email<input type="email" id="email" required maxlength="180" placeholder="guest@example.com"><span class="help">Invoice email will also CC hi@prohouse.com.au.</span></label>
+<label class="full">Guest email<input type="email" id="email" required maxlength="180" placeholder="guest@example.com"><span class="help">A private copy will be sent to hi@prohouse.com.au (BCC).</span></label>
 <label class="full">Bill to<input id="billTo" required maxlength="300"><span class="help">Automatically uses the booking channel and guest name. Edit if needed.</span><button class="link-button" id="billToReset" type="button">Use booking details</button></label>
 <label>Check-in<input type="date" id="checkin" required></label><label>Check-out<input type="date" id="checkout" required></label>
 <label class="full">Booking channel<input id="channel" list="channels" value="Booking.com" required maxlength="100"><datalist id="channels"><option>Booking.com</option><option>Agoda</option><option>Airbnb</option><option>Expedia</option><option>Direct</option></datalist></label>
