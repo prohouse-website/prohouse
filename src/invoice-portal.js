@@ -1,5 +1,6 @@
 import { invoicePage, loginPage } from './invoice-ui.js';
 import { sendInvoice } from './invoice-email.js';
+import { invoiceHostex, invoiceWebhook } from './invoice-hostex.js';
 
 const base='/operations/invoice/';
 const cookieName='__Secure-ph-invoice';
@@ -28,10 +29,18 @@ export async function invoicePortal(request,env) {
  const url=new URL(request.url),path=url.pathname;
  if(url.protocol!=='https:')return respond('HTTPS is required.',400);
  if(path===base.slice(0,-1)||path===base+'index.html')return redirect(base);
- if(![base,base+'login',base+'logout',base+'send'].includes(path))return respond('Not found',404);
+ if(path===base+'hostex/webhook')return invoiceWebhook(request,env);
+ const isHostex=[base+'hostex/bookings',base+'hostex/booking',base+'hostex/status'].includes(path);
+ if(!isHostex&&![base,base+'login',base+'logout',base+'send'].includes(path))return respond('Not found',404);
  const settings=config(env);
  if(!settings)return respond('Invoice generator is not configured. Contact ProHouse administration.',503);
  const key=await hmacKey(settings.key);
+ if(isHostex){
+  if(request.method!=='GET')return respond('Method not allowed',405);
+  if(!await validSession(request,key))return Response.json({error:'Sign in to the invoice portal first.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  if(request.headers.get('Sec-Fetch-Site')&&!['same-origin','none'].includes(request.headers.get('Sec-Fetch-Site')))return respond('Forbidden',403);
+  return invoiceHostex(request,env);
+ }
  if(path!==base){
   if(request.method!=='POST')return respond('Method not allowed',405);
   // Native forms can send an opaque (null) Origin under privacy/referrer policies.

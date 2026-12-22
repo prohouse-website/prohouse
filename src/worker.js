@@ -1,4 +1,5 @@
 import { invoicePortal } from './invoice-portal.js';
+import { ensureInvoiceWebhook } from './invoice-hostex.js';
 import {checkGuestInbox} from './guest-automation.js';
 import { guestMessages } from './guest-messages.js';
 import { onRequestPost } from './survey.js';
@@ -123,6 +124,7 @@ export default {
   async scheduled(_event, env, ctx) {
     if (_event.cron === "*/5 * * * *") {
       ctx.waitUntil(checkGuestInbox(env));
+      ctx.waitUntil(ensureInvoiceWebhook(env).catch(()=>console.warn("Invoice Hostex webhook setup failed")));
       ctx.waitUntil(checkRentalIdentityReviews(env).catch(e=>console.warn('Rental identity review sweep failed',e?.message)));
       return;
     }
@@ -138,4 +140,5 @@ export default {
     }).catch(()=>console.warn('Share Bill daily email encountered an error')));
   }
 };
+
 

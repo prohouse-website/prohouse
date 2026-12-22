@@ -20,13 +20,14 @@ export function validateInvoice(data){
   number:cleanText(data.number,80),issue:date(data.issue),guest:cleanText(data.guest,160),email:cleanText(data.email,180),billTo:cleanText(data.billTo,300),
   checkin:date(data.checkin),checkout:date(data.checkout),channel:cleanText(data.channel,100),reference:cleanText(data.reference??'',100,false),
   amount:rate(data.amount,1000000,.01),commission:rate(data.commission,100),gst:rate(data.gst,100),
+  commissionAmount:data.commissionAmount==null?null:rate(data.commissionAmount,1000000),cardFee:rate(data.cardFee??0,1000000),cardTreatment:data.cardTreatment??'deduct',
   basis:data.basis,treatment:data.treatment,doctype:data.doctype,showCommission:data.showCommission===true,includePromo:data.includePromo===true
  };
  // A single address only, not a recipient list or display-name header.
  if(!/^[^\s<>,;@"\\]+@[^\s<>,;@"\\]+\.[^\s<>,;@"\\]+$/.test(invoice.email))throw Error('Enter one valid guest email address.');
  if(invoice.checkout<=invoice.checkin)throw Error('Check-out must be after check-in.');
  if(!['Invoice','Tax invoice'].includes(invoice.doctype))throw Error('Invalid document type.');
- calculateAmounts(invoice.amount,invoice.commission,invoice.gst,invoice.basis,invoice.treatment);
+ calculateAmounts(invoice.amount,invoice.commission,invoice.gst,invoice.basis,invoice.treatment,invoice.commissionAmount,invoice.cardFee,invoice.cardTreatment);
  return invoice;
 }
 async function readJson(request){
@@ -71,7 +72,7 @@ export async function sendInvoice(request,env,sendFetch=fetch){
   const data=await readJson(request);invoice=validateInvoice(data.invoice);
   attachment=await invoiceAttachment(invoice,data.image);
  }catch(error){return json(400,{error:error?.message?.startsWith('Invalid')||error?.message?.startsWith('Enter')||error?.message?.startsWith('Complete')||error?.message?.startsWith('Check-out')||error?.message?.startsWith('The invoice')||error?.message?.startsWith('Unexpected invoice')?error.message:'The invoice PDF could not be prepared. Check the form and try again.'})}
- const totals=calculateAmounts(invoice.amount,invoice.commission,invoice.gst,invoice.basis,invoice.treatment);
+ const totals=calculateAmounts(invoice.amount,invoice.commission,invoice.gst,invoice.basis,invoice.treatment,invoice.commissionAmount,invoice.cardFee,invoice.cardTreatment);
  const money=new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(totals.total/100);
  const key='prohouse-invoice/'+await digestHex(JSON.stringify(invoice));
  const promo=invoice.includePromo?'\n\n'+DIRECT_SLOGAN+'\nBook your next stay: '+DIRECT_BOOKING_URL+'\n\nTo stop receiving marketing offers, reply to this email with unsubscribe in the subject line.':'';

@@ -47,6 +47,7 @@
   },
   "vars": {
     "GUEST_AUTO_PRODUCTION": "on",
+    "INVOICE_HOSTEX_WEBHOOK_ENABLED": "true",
     "SURVEY_FROM_EMAIL": "ProHouse Survey <no-reply@prohouse.com.au>",
     "APPLICATION_FROM_EMAIL": "ProHouse Long Stay <no-reply@prohouse.com.au>",
     "PROHOUSE_ADMIN_EMAILS": "hi@prohouse.com.au",
@@ -148,3 +149,4 @@
     "global_fetch_strictly_public"
   ]
 }
+
