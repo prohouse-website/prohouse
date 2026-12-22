@@ -32,7 +32,7 @@ test('valid password creates protected session; sign-out clears cookie; forged c
  const page=await invoicePortal(new Request(url,{headers:{Cookie}}),env);
  const body=await page.text();
  assert.match(body,/Example Co/);assert.match(body,/Guest email/);assert.match(body,/Booking.com/);assert.match(body,/Agoda/);assert.match(body,/value="15.5"/);assert.match(body,/value="10"/);assert.match(body,/<option value="exclusive">Add GST to subtotal/);assert.match(body,/<option value="add">Add commission to guest charge/);
- const script=body.match(/<script nonce="[a-f0-9]+">([\s\S]*?)<\/script>/)[1];assert.doesNotThrow(()=>new Function(script));
+ assert.match(body,/<script type="module" nonce="[a-f0-9]+" src="\/assets\/invoice-browser.js"><\/script>/);assert.match(page.headers.get('Content-Security-Policy'),/script-src 'self'/);assert.doesNotMatch(body,/__name|function calculateAmounts/);
  const forged=await invoicePortal(new Request(url,{headers:{Cookie:Cookie+'0'}}),env);
  assert.doesNotMatch(await forged.text(),/Guest email/);
  const out=await invoicePortal(post('logout',{}, {Cookie}),env);
@@ -45,14 +45,15 @@ test('incorrect, cross-origin and rate-limited login requests rejected',async()=
 });
 
 test('live preview script updates the guest invoice for Agoda and editable GST',async()=>{
- const {runInNewContext}=await import('node:vm');
  const {invoicePage}=await import('../src/invoice-ui.js');
  const body=invoicePage('nonce', {name:'Test',abn:'00 000 000 000'});
- const script=body.match(/<script nonce="nonce">([\s\S]*?)<\/script>/)[1];
+ assert.match(body,/src="\/assets\/invoice-browser.js"/);
  const initial={channel:'Booking.com',commission:'15.5',gst:'10',basis:'exclusive',treatment:'add',doctype:'Invoice'};
  const fields=new Map();
- const get=id=>{if(!fields.has(id))fields.set(id,{id,value:initial[id]||'',textContent:'',checked:false,hidden:false,addEventListener(type,cb){this[type]=cb},setCustomValidity(){},reportValidity(){return true},reset(){Object.assign(this,{});for(const el of fields.values())el.value=initial[el.id]||''}});return fields.get(id)};
- runInNewContext(script,{document:{getElementById:get},window:{addEventListener(){}},crypto:webcrypto,Intl,Date,confirm:()=>true});
+ const get=id=>{if(!fields.has(id))fields.set(id,{id,value:initial[id]||'',textContent:'',dataset:id==='paper'?{issuer:JSON.stringify({name:'Test',abn:'00 000 000 000'})}:{},checked:false,hidden:false,addEventListener(type,cb){this[type]=cb},setCustomValidity(){},reportValidity(){return true},reset(){Object.assign(this,{});for(const el of fields.values())el.value=initial[el.id]||''}});return fields.get(id)};
+ const originalDocument=globalThis.document,originalWindow=globalThis.window;
+ try{globalThis.document={getElementById:get};globalThis.window={addEventListener(){}};
+ await import('../public/assets/invoice-browser.js');
  for(const [id,value] of Object.entries({guest:'Example Guest',email:'guest@example.com',checkin:'2026-12-22',checkout:'2026-12-24',amount:'100',channel:'Agoda'})){get(id).value=value;get('editor').input({target:get(id)})}
  assert.equal(get('vAddedLabel').textContent,'Commission payable to Agoda (15.5%)');
  assert.equal(get('billTo').value,'Agoda for the stay of Example Guest');assert.equal(get('vBillTo').textContent,'Agoda for the stay of Example Guest');
@@ -61,6 +62,7 @@ test('live preview script updates the guest invoice for Agoda and editable GST',
  assert.equal(get('vTotal').textContent,'$127.05');assert.equal(get('vNights').textContent,'2 nights');
  get('gst').value='0';get('editor').input({target:get('gst')});assert.equal(get('vTotal').textContent,'$115.50');
  get('channel').value='Direct';get('editor').input({target:get('channel')});assert.equal(get('commission').value,'0');assert.equal(get('vTotal').textContent,'$100.00');
+ }finally{globalThis.document=originalDocument;globalThis.window=originalWindow}
 });
 
 
@@ -76,4 +78,5 @@ test('privacy-preserving native form POSTs work only when Fetch Metadata confirm
  const req=new Request(url+'login',{method:'POST',body:new URLSearchParams({username,password}),headers:{'Sec-Fetch-Site':'same-origin'}});
  assert.equal((await invoicePortal(req,env)).status,303);
 });
+
 
