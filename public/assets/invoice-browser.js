@@ -63,7 +63,7 @@ newInvoice();
 
 // This section only runs in a real browser. Data is loaded from the password-protected Worker.
 if(typeof document.createElement==='function'){
- let bookings=[],offset=0,loading=false,lastRevision=null,hasChecked=false;
+ let bookings=[],offset=0,loading=false,lastRevision=null,hasChecked=false,importedBooking=null;
  const status=m=>set('hostexStatus',m);
  const api=async(action,params={})=>{
   const response=await fetch('/operations/invoice/hostex/'+action+'?'+new URLSearchParams(params),{credentials:'same-origin',cache:'no-store'});
@@ -73,7 +73,7 @@ if(typeof document.createElement==='function'){
  };
  function presetDates(){
   const iso=d=>d.toISOString().slice(0,10),now=Date.now();
-  $('hostexStart').value=iso(new Date(now-180*86400000));$('hostexEnd').value=iso(new Date(now+365*86400000));
+  $('hostexStart').value=iso(new Date(now-30*86400000));$('hostexEnd').value=iso(new Date(now+30*86400000));
  }
  function showBookings(){
   const select=$('hostexBooking'),prior=select.value,filter=value('hostexFilter').toLowerCase();
@@ -119,7 +119,7 @@ if(typeof document.createElement==='function'){
     'Hostex recorded receipts: '+(b.receivedAmount===null?'Not available':money(Math.round(b.receivedAmount*100)))+' (not necessarily paid by card)',
     ...b.warnings
    ];
-   set('hostexFinancial',facts.join('\n'));
+   set('hostexFinancial',facts.join('\n'));importedBooking=b;const grossButton=$('hostexGross');grossButton.hidden=b.grossRate===null||b.grossRate===b.amount;grossButton.textContent='Use gross booking rate';
   }catch(e){status(e.message)}
   finally{loading=false;$('hostexLoad').disabled=false;$('hostexMore').disabled=false;showBookings()}
  }
@@ -138,7 +138,14 @@ if(typeof document.createElement==='function'){
  $('hostexFilter').addEventListener('input',showBookings);
  $('hostexBooking').addEventListener('change',()=>{$('hostexImport').disabled=!value('hostexBooking')||loading});
  $('hostexImport').addEventListener('click',importBooking);
- $('new').addEventListener('click',()=>{if(!$('hostexStart').value){presetDates();showBookings()}});
+ $('hostexGross').addEventListener('click',()=>{
+  if(!importedBooking||sending||importedBooking.grossRate===null)return;
+  const useGross=$('hostexGross').textContent==='Use gross booking rate';
+  $('amount').value=String(useGross?importedBooking.grossRate:importedBooking.amount??'');
+  $('hostexGross').textContent=useGross?'Use accommodation-only rate':'Use gross booking rate';
+  update();lastSent='';set('send-status','');$('send').disabled=false;
+ });
+ $('new').addEventListener('click',()=>{if(!$('hostexStart').value){importedBooking=null;$('hostexGross').hidden=true;presetDates();showBookings()}});
  presetDates();connection();load();
  window.setInterval(()=>{if(!document.hidden)connection()},30000);
 }

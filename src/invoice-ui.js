@@ -32,6 +32,7 @@ export function invoicePage(nonce,issuer) {
 <button id="hostexImport" class="btn" type="button">Import selected booking</button>
 <p id="hostexStatus" class="hostex-status" role="status" aria-live="polite"></p>
 <p id="hostexFinancial" class="hostex-status" role="status"></p>
+<button id="hostexGross" class="btn secondary" type="button" hidden>Use gross booking rate</button>
 </fieldset>
 <fieldset><legend>Invoice details</legend><div class="fields">
 <label>Invoice number<input id="number" required maxlength="80"></label><label>Issue date<input type="date" id="issue" required></label>
