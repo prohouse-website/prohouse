@@ -1,3 +1,4 @@
+import { invoicePortal } from './invoice-portal.js';
 import {checkGuestInbox} from './guest-automation.js';
 import { guestMessages } from './guest-messages.js';
 import { onRequestPost } from './survey.js';
@@ -20,6 +21,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === '/operations/invoice' || path.startsWith('/operations/invoice/')) return invoicePortal(request,env);
     // Serve the current Rental Portal from the same commit as its API.
     // Avoid stale static assets overriding admin sign-in and edit controls.
     if(path==='/operations/rental')return Response.redirect(url.origin+'/operations/rental/',308);
@@ -136,3 +138,4 @@ export default {
     }).catch(()=>console.warn('Share Bill daily email encountered an error')));
   }
 };
+
