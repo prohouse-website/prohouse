@@ -21,7 +21,7 @@ test('unauthenticated only sees login, config absent fails closed',async()=>{
  const r=await invoicePortal(new Request(url),env);
  const body=await r.text();
  assert.equal(r.status,200);assert.match(body,/Password/);assert.doesNotMatch(body,/Example Co|Guest email/);
- assert.equal(r.headers.get('Cache-Control'),'no-store, private, max-age=0');
+ assert.equal(r.headers.get('Cache-Control'),'no-store, private, max-age=0');assert.equal(r.headers.get('Referrer-Policy'),'same-origin');
  assert.equal((await invoicePortal(new Request(url),{})).status,503);
 });
 test('valid password creates protected session; sign-out clears cookie; forged cookie denied',async()=>{
@@ -58,4 +58,18 @@ test('live preview script updates the guest invoice for Agoda and editable GST',
  assert.equal(get('vTotal').textContent,'$127.05');assert.equal(get('vNights').textContent,'2 nights');
  get('gst').value='0';get('editor').input({target:get('gst')});assert.equal(get('vTotal').textContent,'$115.50');
  get('channel').value='Direct';get('editor').input({target:get('channel')});assert.equal(get('commission').value,'0');assert.equal(get('vTotal').textContent,'$100.00');
+});
+
+
+
+test('privacy-preserving native form POSTs work only when Fetch Metadata confirms the same origin',async()=>{
+ for(const headers of [{Origin:'null','Sec-Fetch-Site':'same-origin'},{Origin:origin,'Sec-Fetch-Site':'same-origin'}]){
+  const r=await invoicePortal(post('login',{username,password},headers),env);
+  assert.equal(r.status,303);assert.match(r.headers.get('Set-Cookie'),/HttpOnly; Secure; SameSite=Strict/);
+ }
+ for(const headers of [{Origin:'null','Sec-Fetch-Site':'cross-site'},{Origin:'null'},{Origin:'https://evil.invalid','Sec-Fetch-Site':'same-origin'},{Origin:origin,'Sec-Fetch-Site':'cross-site'}]){
+  const r=await invoicePortal(post('login',{username,password},headers),env);assert.equal(r.status,403);assert.equal(r.headers.get('Set-Cookie'),null);
+ }
+ const req=new Request(url+'login',{method:'POST',body:new URLSearchParams({username,password}),headers:{'Sec-Fetch-Site':'same-origin'}});
+ assert.equal((await invoicePortal(req,env)).status,303);
 });
