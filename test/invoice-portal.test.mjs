@@ -55,6 +55,9 @@ test('live preview script updates the guest invoice for Agoda and editable GST',
  runInNewContext(script,{document:{getElementById:get},window:{addEventListener(){}},crypto:webcrypto,Intl,Date,confirm:()=>true});
  for(const [id,value] of Object.entries({guest:'Example Guest',email:'guest@example.com',checkin:'2026-12-22',checkout:'2026-12-24',amount:'100',channel:'Agoda'})){get(id).value=value;get('editor').input({target:get(id)})}
  assert.equal(get('vAddedLabel').textContent,'Commission payable to Agoda (15.5%)');
+ assert.equal(get('billTo').value,'Agoda for the stay of Example Guest');assert.equal(get('vBillTo').textContent,'Agoda for the stay of Example Guest');
+ get('billTo').value='Custom Corporate Account';get('editor').input({target:get('billTo')});assert.equal(get('vBillTo').textContent,'Custom Corporate Account');
+ get('channel').value='Booking.com';get('editor').input({target:get('channel')});assert.equal(get('billTo').value,'Custom Corporate Account');get('billToReset').click();assert.equal(get('billTo').value,'Booking.com for the stay of Example Guest');
  assert.equal(get('vTotal').textContent,'$127.05');assert.equal(get('vNights').textContent,'2 nights');
  get('gst').value='0';get('editor').input({target:get('gst')});assert.equal(get('vTotal').textContent,'$115.50');
  get('channel').value='Direct';get('editor').input({target:get('channel')});assert.equal(get('commission').value,'0');assert.equal(get('vTotal').textContent,'$100.00');
@@ -73,3 +76,4 @@ test('privacy-preserving native form POSTs work only when Fetch Metadata confirm
  const req=new Request(url+'login',{method:'POST',body:new URLSearchParams({username,password}),headers:{'Sec-Fetch-Site':'same-origin'}});
  assert.equal((await invoicePortal(req,env)).status,303);
 });
+
