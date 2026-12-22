@@ -22,7 +22,7 @@ function update(){
  set('vTitle',value('doctype'));set('vNumber',value('number'));set('vIssue',formatted(value('issue')));
  set('vGuest',guest||'Guest name');set('vEmail',value('email'));set('vDates',start&&end?formatted(start)+' – '+formatted(end):'Check-in – Check-out');set('vNights',nights>0?nights+' night'+(nights===1?'':'s'):'');set('vChannel','Booked via '+channel);set('vReference',value('reference')?'Reference: '+value('reference'):'');set('vLineDates',nights>0?nights+' night'+(nights===1?'':'s'):'');
  const rate=Number(value('commission')),gst=Number(value('gst')),label='Commission payable to '+channel+' ('+rate+'%)';set('vCommissionLabel',label);set('vAddedLabel',label);set('vGSTLabel','GST ('+gst+'%)');
- $('vAdded').hidden=treatment!=='add';$('reconcile').hidden=!$('showCommission').checked;
+ $('vAdded').hidden=treatment!=='add';$('reconcile').hidden=!$('showCommission').checked;$('vPromo').hidden=!$('includePromo').checked;
  set('vBasis',basis==='inclusive'?'Incl. GST (AUD)':'Excl. GST (AUD)');
  try{const result=calculateAmounts(Number(value('amount')),rate,gst,basis,treatment);
  set('vAmount',money(result.cents));set('vAddedAmount',money(result.commission));set('vSubtotal',money(result.subtotal));set('vGST',money(result.gst));set('vTotal',money(result.total));set('vCommission','−'+money(result.commission));set('vNet',money(result.net));set('taxNotice',gst>0?'Total includes '+money(result.gst)+' GST. ':'');set('error','');
@@ -33,7 +33,7 @@ form.addEventListener('input',e=>{if(e.target.id==='billTo')customBillTo=true;if
 $('billToReset').addEventListener('click',()=>{customBillTo=false;update();if(!sending){set('send-status','');$('send').disabled=false}});
 $('new').addEventListener('click',()=>{if(confirm('Clear this invoice and start a new one?'))newInvoice()});
 $('print').addEventListener('click',()=>{update();if(!form.reportValidity())return;if(value('doctype')==='Tax invoice'&&Number(value('gst'))>0&&!confirm('Confirm ProHouse is registered for GST and the GST amount and treatment are correct.'))return;document.title=value('number')+' - ProHouse';window.print()});
-function invoiceData(){return {number:value('number'),issue:value('issue'),guest:value('guest'),email:value('email'),billTo:value('billTo'),checkin:value('checkin'),checkout:value('checkout'),channel:value('channel'),reference:value('reference'),amount:Number(value('amount')),commission:Number(value('commission')),gst:Number(value('gst')),basis:value('basis'),treatment:value('treatment'),doctype:value('doctype'),showCommission:$('showCommission').checked}}
+function invoiceData(){return {number:value('number'),issue:value('issue'),guest:value('guest'),email:value('email'),billTo:value('billTo'),checkin:value('checkin'),checkout:value('checkout'),channel:value('channel'),reference:value('reference'),amount:Number(value('amount')),commission:Number(value('commission')),gst:Number(value('gst')),basis:value('basis'),treatment:value('treatment'),doctype:value('doctype'),showCommission:$('showCommission').checked,includePromo:$('includePromo').checked}}
 function sendStatus(message,error=false){const el=$('send-status');el.dataset.error=String(error);el.textContent=message}
 $('send').addEventListener('click',async()=>{
  if(sending)return;update();if(!form.reportValidity())return;
@@ -56,3 +56,4 @@ $('send').addEventListener('click',async()=>{
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 newInvoice();
+

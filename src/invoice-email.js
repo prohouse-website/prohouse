@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { calculateAmounts } from './invoice-calculations.js';
+import { DIRECT_SLOGAN, DIRECT_BOOKING_URL } from '../public/assets/invoice-brand.js';
 
 const MAX_BODY=3*1024*1024;
 const IMAGE_WIDTH=1785, IMAGE_HEIGHT=2526;
@@ -19,7 +20,7 @@ export function validateInvoice(data){
   number:cleanText(data.number,80),issue:date(data.issue),guest:cleanText(data.guest,160),email:cleanText(data.email,180),billTo:cleanText(data.billTo,300),
   checkin:date(data.checkin),checkout:date(data.checkout),channel:cleanText(data.channel,100),reference:cleanText(data.reference??'',100,false),
   amount:rate(data.amount,1000000,.01),commission:rate(data.commission,100),gst:rate(data.gst,100),
-  basis:data.basis,treatment:data.treatment,doctype:data.doctype,showCommission:data.showCommission===true
+  basis:data.basis,treatment:data.treatment,doctype:data.doctype,showCommission:data.showCommission===true,includePromo:data.includePromo===true
  };
  // A single address only, not a recipient list or display-name header.
  if(!/^[^\s<>,;@"\\]+@[^\s<>,;@"\\]+\.[^\s<>,;@"\\]+$/.test(invoice.email))throw Error('Enter one valid guest email address.');
@@ -73,13 +74,14 @@ export async function sendInvoice(request,env,sendFetch=fetch){
  const totals=calculateAmounts(invoice.amount,invoice.commission,invoice.gst,invoice.basis,invoice.treatment);
  const money=new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(totals.total/100);
  const key='prohouse-invoice/'+await digestHex(JSON.stringify(invoice));
+ const promo=invoice.includePromo?'\n\n'+DIRECT_SLOGAN+'\nBook your next stay: '+DIRECT_BOOKING_URL+'\n\nTo stop receiving marketing offers, reply to this email with unsubscribe in the subject line.':'';
  const payload={
   from:'ProHouse <no-reply@prohouse.com.au>',
   to:[invoice.email],
   cc:[office],
   reply_to:office,
   subject:'ProHouse '+invoice.doctype.toLowerCase()+' '+invoice.number,
-  text:'Hi '+invoice.guest+',\n\nPlease find attached your '+invoice.doctype.toLowerCase()+' for your stay with ProHouse from '+formatDate(invoice.checkin)+' to '+formatDate(invoice.checkout)+'.\n\nInvoice number: '+invoice.number+'\nTotal: '+money+' AUD\n\nThank you for staying with us. If you have any questions, please reply to this email.\n\nKind regards,\nProHouse Australia\nwww.prohouse.com.au',
+  text:'Hi '+invoice.guest+',\n\nPlease find attached your '+invoice.doctype.toLowerCase()+' for your stay with ProHouse from '+formatDate(invoice.checkin)+' to '+formatDate(invoice.checkout)+'.\n\nInvoice number: '+invoice.number+'\nTotal: '+money+' AUD\n\nThank you for staying with us. If you have any questions, please reply to this email.'+promo+'\n\nKind regards,\nProHouse Australia\nwww.prohouse.com.au',
   attachments:[attachment]
  };
  try{
@@ -89,3 +91,4 @@ export async function sendInvoice(request,env,sendFetch=fetch){
   return json(200,{ok:true});
  }catch{return json(502,{error:'The email service did not confirm acceptance. Check your inbox before retrying.'})}
 }
+

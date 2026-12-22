@@ -1,3 +1,4 @@
+import { DIRECT_SLOGAN, DIRECT_BOOKING_DISPLAY } from './invoice-brand.js';
 /** Draw the same invoice details as the browser preview at 216 dpi for A4 PDF delivery.
  * Browser canvas preserves international guest names without depending on PDF font encoding. */
 export async function renderInvoiceImage(invoice,issuer,logo,totals){
@@ -70,10 +71,18 @@ export async function renderInvoiceImage(invoice,issuer,logo,totals){
   y=block('Proceeds shown before GST remittance or other costs.',M,y,inner,10,false,muted)+12;
  }
  border(y);y+=14;
- y=block('All amounts are in Australian dollars. '+(invoice.gst>0?'Total includes '+money(totals.gst)+' GST. ':'')+'For invoice enquiries: '+issuer.email+'.',M,y,inner,10,false,muted);
+ y=block('All amounts are in Australian dollars. '+(invoice.gst>0?'Total includes '+money(totals.gst)+' GST. ':'')+'For invoice enquiries: '+issuer.email+'.',M,y,inner,10,false,muted)+18;
+ if(invoice.includePromo===true){
+  const promoRows=wrap(DIRECT_SLOGAN,inner-26,11,true),promoHeight=16+promoRows.length*15+16+13;
+  ctx.fillStyle='#f2f5e7';ctx.fillRect(M,y,inner,promoHeight);ctx.fillStyle=lime;ctx.fillRect(M,y,4,promoHeight);
+  const promoY=block(DIRECT_SLOGAN,M+13,y+11,inner-26,11,true);
+  block(DIRECT_BOOKING_DISPLAY,M+13,promoY+2,inner-26,11,false,ink);
+  y+=promoHeight;
+ }
  const canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
  const out=canvas.getContext('2d');out.fillStyle='#ffffff';out.fillRect(0,0,canvas.width,canvas.height);
  const contentHeight=Math.ceil(y+M),fit=Math.min(1,H/contentHeight);
  out.drawImage(sheet,0,0,W*scale,contentHeight*scale,(W*scale-W*scale*fit)/2,0,W*scale*fit,contentHeight*scale*fit);
  return canvas.toDataURL('image/png');
 }
+
