@@ -10,7 +10,7 @@ const hexToBytes=hex=>Uint8Array.from(hex.match(/../g)||[],x=>parseInt(x,16));
 const hmacKey=key=>crypto.subtle.importKey('raw',hexToBytes(key),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
 const sign=async(key,value)=>bytesToHex(await crypto.subtle.sign('HMAC',key,enc.encode(value)));
 const verify=(key,value,signature)=>/^[a-f0-9]{64}$/.test(signature)&&crypto.subtle.verify('HMAC',key,hexToBytes(signature),enc.encode(value));
-function headers(nonce){return new Headers({'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, private, max-age=0','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"})}
+function headers(nonce){return new Headers({'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, private, max-age=0','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"})}
 function respond(body,status=200,nonce=randomHex()){return new Response(body,{status,headers:headers(nonce)})}
 function redirect(path,cookie){const h=headers(randomHex());h.set('Location',path);if(cookie)h.set('Set-Cookie',cookie);return new Response(null,{status:303,headers:h})}
 function cookie(value,age){return cookieName+'='+value+'; Path='+base+'; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
@@ -33,7 +33,12 @@ export async function invoicePortal(request,env) {
  const key=await hmacKey(settings.key);
  if(path!==base){
   if(request.method!=='POST')return respond('Method not allowed',405);
-  if(request.headers.get('Origin')!==url.origin)return respond('Forbidden',403);
+  // Native forms can send an opaque (null) Origin under privacy/referrer policies.
+  // Accept it only when browser-controlled Fetch Metadata confirms the same origin.
+  const origin=request.headers.get('Origin');
+  const site=request.headers.get('Sec-Fetch-Site');
+  const sameOrigin=origin===url.origin||((origin===null||origin==='null')&&site==='same-origin');
+  if(!sameOrigin||(site&&site!=='same-origin'))return login('For your security, sign in directly from the invoice page.',403);
  }
  if(path===base+'login'){
   if(!env.LONGSTAY_FORM_LIMIT)return respond('Sign-in temporarily unavailable.',503);
@@ -57,3 +62,4 @@ export async function invoicePortal(request,env) {
  if(!await validSession(request,key))return login();
  const nonce=randomHex();return respond(invoicePage(nonce,settings.issuer),200,nonce);
 }
+
