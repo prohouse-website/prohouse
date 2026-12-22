@@ -1,4 +1,5 @@
 import { invoicePage, loginPage } from './invoice-ui.js';
+import { sendInvoice } from './invoice-email.js';
 
 const base='/operations/invoice/';
 const cookieName='__Secure-ph-invoice';
@@ -10,7 +11,7 @@ const hexToBytes=hex=>Uint8Array.from(hex.match(/../g)||[],x=>parseInt(x,16));
 const hmacKey=key=>crypto.subtle.importKey('raw',hexToBytes(key),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
 const sign=async(key,value)=>bytesToHex(await crypto.subtle.sign('HMAC',key,enc.encode(value)));
 const verify=(key,value,signature)=>/^[a-f0-9]{64}$/.test(signature)&&crypto.subtle.verify('HMAC',key,hexToBytes(signature),enc.encode(value));
-function headers(nonce){return new Headers({'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, private, max-age=0','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"})}
+function headers(nonce){return new Headers({'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, private, max-age=0','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"})}
 function respond(body,status=200,nonce=randomHex()){return new Response(body,{status,headers:headers(nonce)})}
 function redirect(path,cookie){const h=headers(randomHex());h.set('Location',path);if(cookie)h.set('Set-Cookie',cookie);return new Response(null,{status:303,headers:h})}
 function cookie(value,age){return cookieName+'='+value+'; Path='+base+'; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
@@ -27,7 +28,7 @@ export async function invoicePortal(request,env) {
  const url=new URL(request.url),path=url.pathname;
  if(url.protocol!=='https:')return respond('HTTPS is required.',400);
  if(path===base.slice(0,-1)||path===base+'index.html')return redirect(base);
- if(![base,base+'login',base+'logout'].includes(path))return respond('Not found',404);
+ if(![base,base+'login',base+'logout',base+'send'].includes(path))return respond('Not found',404);
  const settings=config(env);
  if(!settings)return respond('Invoice generator is not configured. Contact ProHouse administration.',503);
  const key=await hmacKey(settings.key);
@@ -58,8 +59,13 @@ export async function invoicePortal(request,env) {
   return redirect(base,cookie(token+'.'+await sign(key,'session:'+token),maxAge));
  }
  if(path===base+'logout')return redirect(base,cookie('',0));
+ if(path===base+'send'){
+  if(!await validSession(request,key))return new Response(JSON.stringify({error:'Your session has expired. Sign in again before sending.'}),{status:401,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
+  return sendInvoice(request,env);
+ }
  if(request.method!=='GET'&&request.method!=='HEAD')return respond('Method not allowed',405);
  if(!await validSession(request,key))return login();
  const nonce=randomHex();return respond(invoicePage(nonce,settings.issuer),200,nonce);
 }
+
 
