@@ -151,11 +151,11 @@ export async function invoiceHostex(request,env,api=hostexApi){
  if(!env.HOSTEX_ACCESS_TOKEN)return json({error:'Hostex access token is not configured.'},503);
  try{
   if(action==='bookings'){
-   const start=p.get('start')||iso(Date.now()-180*DAY),end=p.get('end')||iso(Date.now()+365*DAY),ref=p.get('reference')||'',offset=Number(p.get('offset')||0);
+   const start=p.get('start')||iso(Date.now()-30*DAY),end=p.get('end')||iso(Date.now()+30*DAY),ref=p.get('reference')||'',offset=Number(p.get('offset')||0);
    if(!date(start)||!date(end)||start>end||!Number.isInteger(offset)||offset<0||offset>10000||(ref&&!code(ref)))return json({error:'Enter a valid date range or booking reference.'},400);
    const q=new URLSearchParams({limit:'100',offset:String(offset),status:'accepted',order_by:'booked_at',start_check_out_date:start,end_check_out_date:end});
    if(ref){q.set('reservation_code',ref);q.delete('start_check_out_date');q.delete('end_check_out_date')}
-   let data=await api(env,'/reservations?'+q);
+   let data;try{data=await api(env,'/reservations?'+q)}catch(e){if(!ref&&e?.message?.includes('API 400')&&(Date.parse(end)-Date.parse(start))>60*DAY)return json({error:'Hostex rejected this date range. Try a range of 60 days or less, or enter a booking reference.'},400);throw e}
    if(ref&&Array.isArray(data?.reservations)&&!data.reservations.length){q.delete('reservation_code');q.set('channel_id',ref);data=await api(env,'/reservations?'+q)}
    if(!Array.isArray(data?.reservations))throw Error('bad response');
    // One option per order, no email or sensitive guest identity document fields in the booking list.
