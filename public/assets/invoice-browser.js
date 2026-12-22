@@ -43,7 +43,7 @@ $('send').addEventListener('click',async()=>{
  const invoice=invoiceData(),fingerprint=JSON.stringify(invoice);
  if(fingerprint===lastSent){sendStatus('This invoice was already accepted for sending.');return}
  if(invoice.doctype==='Tax invoice'&&invoice.gst>0&&!confirm('Confirm ProHouse is registered for GST and the GST amount and treatment are correct.'))return;
- if(!confirm('Send '+invoice.number+' to '+invoice.email+' and CC hi@prohouse.com.au?'))return;
+ if(!confirm('Send '+invoice.number+' to '+invoice.email+' and BCC hi@prohouse.com.au?'))return;
  sending=true;$('send').disabled=true;$('new').disabled=true;$('print').disabled=true;
  for(const section of form.querySelectorAll('fieldset'))section.disabled=true;
  sendStatus('Preparing and sending your invoice…');
@@ -53,7 +53,7 @@ $('send').addEventListener('click',async()=>{
   const response=await fetch('/operations/invoice/send',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({invoice,image})});
   let result;try{result=await response.json()}catch{throw Error('The portal could not confirm sending. Check your inbox before retrying.')}
   if(!response.ok||!result.ok)throw Error(result.error||'The email service could not confirm sending.');
-  lastSent=fingerprint;sendStatus('Invoice accepted for sending to '+invoice.email+'. CC: hi@prohouse.com.au.');
+  lastSent=fingerprint;sendStatus('Invoice accepted for sending to '+invoice.email+'. BCC: hi@prohouse.com.au.');
  }catch(e){sendStatus(e.message||'Invoice email could not be sent. Please try again.',true)}
  finally{sending=false;$('send').disabled=fingerprint===lastSent;$('new').disabled=false;$('print').disabled=false;for(const section of form.querySelectorAll('fieldset'))section.disabled=false}
 });

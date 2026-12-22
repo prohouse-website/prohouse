@@ -14,13 +14,13 @@ const w=1785,h=2526,head=Buffer.alloc(13);head.writeUInt32BE(w);head.writeUInt32
 const pixels=Buffer.alloc((w*3+1)*h);const image='data:image/png;base64,'+Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',head),chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]).toString('base64');
 const post=(data,headers={})=>new Request('https://www.prohouse.com.au/operations/invoice/send',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://www.prohouse.com.au','Sec-Fetch-Site':'same-origin',...headers},body:JSON.stringify(data)});
 
-test('invoice email attaches a valid A4 PDF, fixed CC, reply address, safe subject and correct amount',async()=>{
+test('invoice email attaches a valid A4 PDF, fixed BCC, sender name, reply address, safe subject and correct amount',async()=>{
  let calls=[];
  const provider=async(url,options)=>{calls.push({url,options});return new Response(JSON.stringify({id:'mock-email-id'}),{status:200})};
  const result=await sendInvoice(post({invoice,image}),env,provider);assert.equal(result.status,200);assert.equal((await result.json()).ok,true);
  const payload=JSON.parse(calls[0].options.body);
  assert.equal(calls[0].url,'https://api.resend.com/emails');
- assert.deepEqual(payload.to,['guest@example.com']);assert.deepEqual(payload.cc,['hi@prohouse.com.au']);assert.equal(payload.reply_to,'hi@prohouse.com.au');assert.match(payload.text,/\$127\.05 AUD/);assert.match(payload.text,/Nguyễn Văn An/);assert.ok(payload.text.includes('Book direct. We save on commission, so you get better rates.'));assert.ok(payload.text.includes('https://www.prohouse.com.au/book/'));assert.match(payload.text,/unsubscribe in the subject line/);
+ assert.deepEqual(payload.to,['guest@example.com']);assert.deepEqual(payload.bcc,['hi@prohouse.com.au']);assert.equal(payload.cc,undefined);assert.equal(payload.from,'ProHouse Australia <no-reply@prohouse.com.au>');assert.equal(payload.reply_to,'hi@prohouse.com.au');assert.match(payload.text,/\$127\.05 AUD/);assert.match(payload.text,/Nguyễn Văn An/);assert.ok(payload.text.includes('Book direct. We save on commission, so you get better rates.'));assert.ok(payload.text.includes('https://www.prohouse.com.au/book/'));assert.match(payload.text,/unsubscribe in the subject line/);
  assert.equal(payload.attachments[0].filename,'PH-20261222-TEST.pdf');
  const pdf=await PDFDocument.load(Buffer.from(payload.attachments[0].content,'base64'));assert.equal(pdf.getPageCount(),1);assert.deepEqual(pdf.getPage(0).getSize(),{width:595,height:842});
  await sendInvoice(post({invoice,image}),env,provider);
@@ -58,7 +58,7 @@ test('authenticated send uses the private portal Session and sends only via the 
  assert.match(page.headers.get('Content-Security-Policy'),/connect-src 'self'/);const html=await page.text();assert.match(html,/Send invoice/);assert.match(html,/Bill to/);
  const oldFetch=globalThis.fetch;let sent=0;
  try{
-  globalThis.fetch=async(url,options)=>{sent++;const payload=JSON.parse(options.body);assert.deepEqual(payload.to,['guest@example.com']);assert.deepEqual(payload.cc,['hi@prohouse.com.au']);return new Response(JSON.stringify({id:'mock-provider-id'}))};
+  globalThis.fetch=async(url,options)=>{sent++;const payload=JSON.parse(options.body);assert.deepEqual(payload.to,['guest@example.com']);assert.deepEqual(payload.bcc,['hi@prohouse.com.au']);assert.equal(payload.cc,undefined);assert.equal(payload.from,'ProHouse Australia <no-reply@prohouse.com.au>');return new Response(JSON.stringify({id:'mock-provider-id'}))};
   const r=await invoicePortal(post({invoice,image},{Cookie}),configured);assert.equal(r.status,200);assert.equal((await r.json()).ok,true);assert.equal(sent,1);
  }finally{globalThis.fetch=oldFetch}
 });
