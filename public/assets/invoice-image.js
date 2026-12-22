@@ -56,18 +56,20 @@ export async function renderInvoiceImage(invoice,issuer,logo,totals){
   write(money(amount),R-10,top,12,true,ink,'right');y=Math.max(bottom,top+16)+11;border(y);
  }
  item('Accommodation fee',totals.cents,night);
- const commissionLabel='Commission payable to '+invoice.channel+' ('+invoice.commission+'%)';
+ const commissionLabel='Commission payable to '+invoice.channel+(invoice.commissionAmount==null?' ('+invoice.commission+'%)':'');
  if(invoice.treatment==='add')item(commissionLabel,totals.commission);
+ if(invoice.cardTreatment==='add'&&totals.card)item('Card processing fee',totals.card);
  y+=19;
  const tx=R-275;
  function totalRow(label,amount){write(label,tx,y,11);write(money(amount),R,y,12,true,ink,'right');y+=23}
  totalRow('Subtotal (excl. GST)',totals.subtotal);totalRow('GST ('+invoice.gst+'%)',totals.gst);
  ctx.fillStyle=lime;ctx.fillRect(tx-12,y,287,34);write('Total (AUD)',tx,y+9,15,true);write(money(totals.total),R-8,y+9,15,true,ink,'right');y+=52;
  if(invoice.showCommission){
-  border(y);y+=13;write('Channel commission reconciliation',M,y,12,true);y+=20;
+  border(y);y+=13;write('Booking fee reconciliation',M,y,12,true);y+=20;
   const top=y;y=block(commissionLabel,M,y,inner-137,11);
   write('−'+money(totals.commission),R,top,11,true,ink,'right');
-  y+=6;write('ProHouse proceeds after commission',M,y,11,true);write(money(totals.net),R,y,11,true,ink,'right');y+=20;
+  if(totals.card){y+=6;write('Card processing fee',M,y,11);write('−'+money(totals.card),R,y,11,true,ink,'right');y+=17;}
+  y+=6;write('ProHouse proceeds after fees',M,y,11,true);write(money(totals.net),R,y,11,true,ink,'right');y+=20;
   y=block('Proceeds shown before GST remittance or other costs.',M,y,inner,10,false,muted)+12;
  }
  border(y);y+=14;
