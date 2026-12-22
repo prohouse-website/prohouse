@@ -39,6 +39,7 @@ export function invoicePage(nonce,issuer) {
 <label class="full">Commission treatment<select id="treatment"><option value="add">Add commission to guest charge</option><option value="deduct">Deduct from proceeds (do not charge guest again)</option></select><span class="help">Commission is calculated on the entered accommodation amount.</span></label>
 <label class="full">Document type<select id="doctype"><option value="Invoice">Invoice</option><option value="Tax invoice">Tax invoice (GST-registered supplier)</option></select></label>
 <label class="full checkbox"><input id="showCommission" type="checkbox">Include channel commission reconciliation in document</label>
+<label class="full checkbox"><input id="includePromo" type="checkbox">Include book-direct offer (guest has consented to marketing)</label>
 </div></fieldset>
 <p id="error" role="status" class="warning">Loading invoice preview. If this message remains, refresh the page.</p>
 <p class="help">Email the PDF invoice to your guest or print and save it. Guest details are not stored by the portal.</p>
@@ -51,7 +52,7 @@ export function invoicePage(nonce,issuer) {
 <div class="totals"><div class="sumline"><span>Subtotal (excl. GST)</span><strong id="vSubtotal">$0.00</strong></div><div class="sumline"><span id="vGSTLabel">GST (10%)</span><strong id="vGST">$0.00</strong></div><div class="sumline grand"><span>Total (AUD)</span><strong id="vTotal">$0.00</strong></div></div>
 <div class="reconcile" id="reconcile"><h3>Channel commission reconciliation</h3><div class="sumline"><span id="vCommissionLabel">Commission payable to Booking.com (15.5%)</span><strong id="vCommission">−$0.00</strong></div><div class="sumline"><strong>ProHouse proceeds after commission</strong><strong id="vNet">$0.00</strong></div><p class="subtle">Proceeds shown before GST remittance or other costs.</p></div>
 <footer class="paper-footer">All amounts are in Australian dollars. <span id="taxNotice"></span>For invoice enquiries: ${email}.</footer>
-<div class="direct-promo"><strong>${escapeHtml(DIRECT_SLOGAN)}</strong><a href="${DIRECT_BOOKING_URL}">${DIRECT_BOOKING_DISPLAY}</a></div>
+<div class="direct-promo" id="vPromo" hidden><strong>${escapeHtml(DIRECT_SLOGAN)}</strong><a href="${DIRECT_BOOKING_URL}">${DIRECT_BOOKING_DISPLAY}</a></div>
 </article></div></div></main>`,nonce,'/assets/invoice-browser.js');
 }
 

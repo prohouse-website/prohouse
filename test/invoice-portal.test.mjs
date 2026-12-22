@@ -31,7 +31,7 @@ test('valid password creates protected session; sign-out clears cookie; forged c
  const Cookie=raw.split(';')[0];
  const page=await invoicePortal(new Request(url,{headers:{Cookie}}),env);
  const body=await page.text();
- assert.ok(body.includes('Book direct. We save on commission, so you get better rates.'));assert.ok(body.includes('https://www.prohouse.com.au/book/'));assert.match(body,/Example Co/);assert.match(body,/Guest email/);assert.match(body,/Booking.com/);assert.match(body,/Agoda/);assert.match(body,/value="15.5"/);assert.match(body,/value="10"/);assert.match(body,/<option value="exclusive">Add GST to subtotal/);assert.match(body,/<option value="add">Add commission to guest charge/);
+ assert.ok(body.includes('Book direct. We save on commission, so you get better rates.'));assert.match(body,/id="includePromo" type="checkbox"/);assert.match(body,/id="vPromo" hidden/);assert.ok(body.includes('https://www.prohouse.com.au/book/'));assert.match(body,/Example Co/);assert.match(body,/Guest email/);assert.match(body,/Booking.com/);assert.match(body,/Agoda/);assert.match(body,/value="15.5"/);assert.match(body,/value="10"/);assert.match(body,/<option value="exclusive">Add GST to subtotal/);assert.match(body,/<option value="add">Add commission to guest charge/);
  assert.match(body,/<script type="module" nonce="[a-f0-9]+" src="\/assets\/invoice-browser.js"><\/script>/);assert.match(page.headers.get('Content-Security-Policy'),/script-src 'self'/);assert.doesNotMatch(body,/__name|function calculateAmounts/);
  const forged=await invoicePortal(new Request(url,{headers:{Cookie:Cookie+'0'}}),env);
  assert.doesNotMatch(await forged.text(),/Guest email/);
@@ -59,6 +59,7 @@ test('live preview script updates the guest invoice for Agoda and editable GST',
  assert.equal(get('billTo').value,'Agoda for the stay of Example Guest');assert.equal(get('vBillTo').textContent,'Agoda for the stay of Example Guest');
  get('billTo').value='Custom Corporate Account';get('editor').input({target:get('billTo')});assert.equal(get('vBillTo').textContent,'Custom Corporate Account');
  get('channel').value='Booking.com';get('editor').input({target:get('channel')});assert.equal(get('billTo').value,'Custom Corporate Account');get('billToReset').click();assert.equal(get('billTo').value,'Booking.com for the stay of Example Guest');
+ assert.equal(get('vPromo').hidden,true);get('includePromo').checked=true;get('editor').input({target:get('includePromo')});assert.equal(get('vPromo').hidden,false);
  assert.equal(get('vTotal').textContent,'$127.05');assert.equal(get('vNights').textContent,'2 nights');
  get('gst').value='0';get('editor').input({target:get('gst')});assert.equal(get('vTotal').textContent,'$115.50');
  get('channel').value='Direct';get('editor').input({target:get('channel')});assert.equal(get('commission').value,'0');assert.equal(get('vTotal').textContent,'$100.00');
