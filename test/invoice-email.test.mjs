@@ -20,7 +20,7 @@ test('invoice email attaches a valid A4 PDF, fixed CC, reply address, safe subje
  const result=await sendInvoice(post({invoice,image}),env,provider);assert.equal(result.status,200);assert.equal((await result.json()).ok,true);
  const payload=JSON.parse(calls[0].options.body);
  assert.equal(calls[0].url,'https://api.resend.com/emails');
- assert.deepEqual(payload.to,['guest@example.com']);assert.deepEqual(payload.cc,['hi@prohouse.com.au']);assert.equal(payload.reply_to,'hi@prohouse.com.au');assert.match(payload.text,/\$127\.05 AUD/);assert.match(payload.text,/Nguyễn Văn An/);
+ assert.deepEqual(payload.to,['guest@example.com']);assert.deepEqual(payload.cc,['hi@prohouse.com.au']);assert.equal(payload.reply_to,'hi@prohouse.com.au');assert.match(payload.text,/\$127\.05 AUD/);assert.match(payload.text,/Nguyễn Văn An/);assert.ok(payload.text.includes('Book direct. We save on commission, so you get better rates.'));assert.ok(payload.text.includes('https://www.prohouse.com.au/book/'));
  assert.equal(payload.attachments[0].filename,'PH-20261222-TEST.pdf');
  const pdf=await PDFDocument.load(Buffer.from(payload.attachments[0].content,'base64'));assert.equal(pdf.getPageCount(),1);assert.deepEqual(pdf.getPage(0).getSize(),{width:595,height:842});
  await sendInvoice(post({invoice,image}),env,provider);
@@ -62,3 +62,4 @@ test('authenticated send uses the private portal Session and sends only via the 
   const r=await invoicePortal(post({invoice,image},{Cookie}),configured);assert.equal(r.status,200);assert.equal((await r.json()).ok,true);assert.equal(sent,1);
  }finally{globalThis.fetch=oldFetch}
 });
+

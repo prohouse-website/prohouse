@@ -31,7 +31,7 @@ test('valid password creates protected session; sign-out clears cookie; forged c
  const Cookie=raw.split(';')[0];
  const page=await invoicePortal(new Request(url,{headers:{Cookie}}),env);
  const body=await page.text();
- assert.match(body,/Example Co/);assert.match(body,/Guest email/);assert.match(body,/Booking.com/);assert.match(body,/Agoda/);assert.match(body,/value="15.5"/);assert.match(body,/value="10"/);assert.match(body,/<option value="exclusive">Add GST to subtotal/);assert.match(body,/<option value="add">Add commission to guest charge/);
+ assert.ok(body.includes('Book direct. We save on commission, so you get better rates.'));assert.ok(body.includes('https://www.prohouse.com.au/book/'));assert.match(body,/Example Co/);assert.match(body,/Guest email/);assert.match(body,/Booking.com/);assert.match(body,/Agoda/);assert.match(body,/value="15.5"/);assert.match(body,/value="10"/);assert.match(body,/<option value="exclusive">Add GST to subtotal/);assert.match(body,/<option value="add">Add commission to guest charge/);
  assert.match(body,/<script type="module" nonce="[a-f0-9]+" src="\/assets\/invoice-browser.js"><\/script>/);assert.match(page.headers.get('Content-Security-Policy'),/script-src 'self'/);assert.doesNotMatch(body,/__name|function calculateAmounts/);
  const forged=await invoicePortal(new Request(url,{headers:{Cookie:Cookie+'0'}}),env);
  assert.doesNotMatch(await forged.text(),/Guest email/);
@@ -78,5 +78,6 @@ test('privacy-preserving native form POSTs work only when Fetch Metadata confirm
  const req=new Request(url+'login',{method:'POST',body:new URLSearchParams({username,password}),headers:{'Sec-Fetch-Site':'same-origin'}});
  assert.equal((await invoicePortal(req,env)).status,303);
 });
+
 
 

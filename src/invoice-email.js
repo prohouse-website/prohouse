@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { calculateAmounts } from './invoice-calculations.js';
+import { DIRECT_SLOGAN, DIRECT_BOOKING_URL } from '../public/assets/invoice-brand.js';
 
 const MAX_BODY=3*1024*1024;
 const IMAGE_WIDTH=1785, IMAGE_HEIGHT=2526;
@@ -79,7 +80,7 @@ export async function sendInvoice(request,env,sendFetch=fetch){
   cc:[office],
   reply_to:office,
   subject:'ProHouse '+invoice.doctype.toLowerCase()+' '+invoice.number,
-  text:'Hi '+invoice.guest+',\n\nPlease find attached your '+invoice.doctype.toLowerCase()+' for your stay with ProHouse from '+formatDate(invoice.checkin)+' to '+formatDate(invoice.checkout)+'.\n\nInvoice number: '+invoice.number+'\nTotal: '+money+' AUD\n\nThank you for staying with us. If you have any questions, please reply to this email.\n\nKind regards,\nProHouse Australia\nwww.prohouse.com.au',
+  text:'Hi '+invoice.guest+',\n\nPlease find attached your '+invoice.doctype.toLowerCase()+' for your stay with ProHouse from '+formatDate(invoice.checkin)+' to '+formatDate(invoice.checkout)+'.\n\nInvoice number: '+invoice.number+'\nTotal: '+money+' AUD\n\nThank you for staying with us. If you have any questions, please reply to this email.\n\n'+DIRECT_SLOGAN+'\nBook your next stay: '+DIRECT_BOOKING_URL+'\n\nKind regards,\nProHouse Australia\nwww.prohouse.com.au',
   attachments:[attachment]
  };
  try{
@@ -89,3 +90,4 @@ export async function sendInvoice(request,env,sendFetch=fetch){
   return json(200,{ok:true});
  }catch{return json(502,{error:'The email service did not confirm acceptance. Check your inbox before retrying.'})}
 }
+
