@@ -1,6 +1,5 @@
 import { invoicePage, loginPage } from './invoice-ui.js';
 import { sendInvoice } from './invoice-email.js';
-import { sendInspection } from './inspection-email.js';
 import { invoiceHostex, invoiceWebhook } from './invoice-hostex.js';
 
 const base='/operations/invoice/';
@@ -76,10 +75,7 @@ export async function invoicePortal(request,env) {
   return redirect(base,cookie(token+'.'+await sign(key,'session:'+token),maxAge));
  }
  if(path===base+'logout')return redirect(base,cookie('',0));
- if(inspectionSend){
-  if(!await validSession(request,key))return Response.json({error:'Sign in to the ProHouse invoice portal first, then try Send report again.'},{status:401,headers:{'Cache-Control':'no-store, private'}});
-  return sendInspection(request,env);
- }
+ if(inspectionSend)return Response.json({error:'Inspection email now requires ProHouse Inspect one-time-code sign-in. Reload the inspection app.'},{status:410,headers:{'Cache-Control':'no-store, private'}});
  if(path===base+'send'){
   if(!await validSession(request,key))return new Response(JSON.stringify({error:'Your session has expired. Sign in again before sending.'}),{status:401,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
   return sendInvoice(request,env);
