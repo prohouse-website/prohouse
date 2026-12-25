@@ -1,5 +1,6 @@
 import { invoicePage, loginPage } from './invoice-ui.js';
 import { sendInvoice } from './invoice-email.js';
+import { sendInspection } from './inspection-email.js';
 import { invoiceHostex, invoiceWebhook } from './invoice-hostex.js';
 
 const base='/operations/invoice/';
@@ -30,11 +31,18 @@ export async function invoicePortal(request,env) {
  if(url.protocol!=='https:')return respond('HTTPS is required.',400);
  if(path===base.slice(0,-1)||path===base+'index.html')return redirect(base);
  if(path===base+'hostex/webhook')return invoiceWebhook(request,env);
+ const inspectionStatus=path===base+'inspect/status';
+ const inspectionSend=path===base+'inspect/send';
  const isHostex=[base+'hostex/bookings',base+'hostex/booking',base+'hostex/status'].includes(path);
- if(!isHostex&&![base,base+'login',base+'logout',base+'send'].includes(path))return respond('Not found',404);
+ if(!isHostex&&!inspectionStatus&&!inspectionSend&&![base,base+'login',base+'logout',base+'send'].includes(path))return respond('Not found',404);
  const settings=config(env);
  if(!settings)return respond('Invoice generator is not configured. Contact ProHouse administration.',503);
  const key=await hmacKey(settings.key);
+ if(inspectionStatus){
+  if(request.method!=='GET')return Response.json({error:'Method not allowed.'},{status:405});
+  if(request.headers.get('Sec-Fetch-Site')&&!['same-origin','none'].includes(request.headers.get('Sec-Fetch-Site')))return Response.json({error:'Forbidden.'},{status:403});
+  const ok=await validSession(request,key);return Response.json({ok},{status:ok?200:401,headers:{'Cache-Control':'no-store, private'}});
+ }
  if(isHostex){
   if(request.method!=='GET')return respond('Method not allowed',405);
   if(!await validSession(request,key))return Response.json({error:'Sign in to the invoice portal first.'},{status:401,headers:{'Cache-Control':'no-store'}});
@@ -68,6 +76,10 @@ export async function invoicePortal(request,env) {
   return redirect(base,cookie(token+'.'+await sign(key,'session:'+token),maxAge));
  }
  if(path===base+'logout')return redirect(base,cookie('',0));
+ if(inspectionSend){
+  if(!await validSession(request,key))return Response.json({error:'Sign in to the ProHouse invoice portal first, then try Send report again.'},{status:401,headers:{'Cache-Control':'no-store, private'}});
+  return sendInspection(request,env);
+ }
  if(path===base+'send'){
   if(!await validSession(request,key))return new Response(JSON.stringify({error:'Your session has expired. Sign in again before sending.'}),{status:401,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
   return sendInvoice(request,env);
