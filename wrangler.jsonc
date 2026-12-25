@@ -143,10 +143,14 @@
       "database_id": "713bac7f-7f86-4e1d-b056-3fe60fac8ae9",
       "migrations_dir": "migrations",
       "preview_database_id": "9e99d3d9-221a-46a7-b958-09261129655c"
+    },
+    {
+      "binding": "INSPECT_DB",
+      "database_name": "prohouse-inspect",
+      "database_id": "c8112e59-7558-4feb-aed0-a8099c9d0774"
     }
   ],
   "compatibility_flags": [
     "global_fetch_strictly_public"
   ]
 }
-

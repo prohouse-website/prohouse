@@ -1,3 +1,4 @@
+import { inspectAPI, cleanInspect } from './inspect-cloud.js';
 import { invoicePortal } from './invoice-portal.js';
 import { ensureInvoiceWebhook } from './invoice-hostex.js';
 import {checkGuestInbox} from './guest-automation.js';
@@ -22,6 +23,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path.startsWith('/api/inspect/')) return inspectAPI(request,env);
     if (path === '/operations/invoice' || path.startsWith('/operations/invoice/')) return invoicePortal(request,env);
     // Serve the current Rental Portal from the same commit as its API.
     // Avoid stale static assets overriding admin sign-in and edit controls.
@@ -123,6 +125,7 @@ export default {
   },
   async scheduled(_event, env, ctx) {
     if (_event.cron === "*/5 * * * *") {
+      ctx.waitUntil(cleanInspect(env).catch(e=>console.warn('Inspect retention cleanup failed',e?.name)));
       ctx.waitUntil(checkGuestInbox(env));
       ctx.waitUntil(ensureInvoiceWebhook(env).catch(()=>console.warn("Invoice Hostex webhook setup failed")));
       ctx.waitUntil(checkRentalIdentityReviews(env).catch(e=>console.warn('Rental identity review sweep failed',e?.message)));
