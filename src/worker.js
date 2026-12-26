@@ -2,7 +2,8 @@ import { inspectAPI, cleanInspect } from './inspect-cloud.js';
 import { invoicePortal } from './invoice-portal.js';
 import { ensureInvoiceWebhook } from './invoice-hostex.js';
 import {checkGuestInbox} from './guest-automation.js';
-import { guestMessages } from './guest-messages.js';
+import {ensureReceptionistWebhook,receptionistWebhook} from './guest-receptionist.js';
+import { guestMessages, hostexApi } from './guest-messages.js';
 import { onRequestPost } from './survey.js';
 import { cleanRentalIncomeProof } from './rental-applicants.js';
 import { rentalV2, checkRentalIdentityReviews } from './rental-v2.js';
@@ -113,6 +114,7 @@ export default {
       response.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
       return response;
     }
+    if (path==='/api/guest-messages/webhook') return receptionistWebhook(request,env,ctx,checkGuestInbox);
     if (path.startsWith('/api/guest-messages/')) {
       return guestMessages(request, env, async () => {
         const me = new Request(new URL('/api/rental-v2/owner/me', url), {headers:request.headers});
@@ -127,6 +129,7 @@ export default {
     if (_event.cron === "*/5 * * * *") {
       ctx.waitUntil(cleanInspect(env).catch(e=>console.warn('Inspect retention cleanup failed',e?.name)));
       ctx.waitUntil(checkGuestInbox(env));
+      ctx.waitUntil(ensureReceptionistWebhook(env,hostexApi).catch(()=>console.warn('Receptionist webhook unavailable')));
       ctx.waitUntil(ensureInvoiceWebhook(env).catch(()=>console.warn("Invoice Hostex webhook setup failed")));
       ctx.waitUntil(checkRentalIdentityReviews(env).catch(e=>console.warn('Rental identity review sweep failed',e?.message)));
       return;

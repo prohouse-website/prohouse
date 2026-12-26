@@ -22,7 +22,7 @@ async function run(fn) {
 }
 function clearSelection() {
   selected=null; revision=''; el('title').textContent='Paste a guest message';
-  el('history').textContent=''; el('promptLabel').hidden=false; el('send').hidden=true;
+  el('history').textContent=''; el('promptLabel').hidden=false; el('send').hidden=true; el('learnThread').hidden=true;
   el('reply').value=''; el('prompt').value='';
   document.querySelector('#threads .active')?.classList.remove('active');
 }
@@ -34,7 +34,7 @@ async function selectThread(thread,button) {
   const data=await call(api+'thread?id='+encodeURIComponent(thread.id));
   clearSelection(); selected=thread; revision=data.revision;
   button.classList.add('active'); el('title').textContent=thread.guest;
-  el('promptLabel').hidden=true; el('send').hidden=false;
+  el('promptLabel').hidden=true; el('send').hidden=false; el('learnThread').hidden=false; el('reply').value=data.draft||'';
   const booking=data.stay ? 'Hostex booking · Check-in '+data.stay.arrival+' · Checkout '+data.stay.departure+(data.stay.security?' · Security deposit '+data.stay.security:'') : 'Booking details require verification.';
   el('history').textContent=booking+'\n\n'+data.messages.map(m=>[m.sender,m.at,m.text].filter(Boolean).join(' · ')).join('\n\n');
 }
@@ -53,8 +53,12 @@ async function inbox(reset) {
 }
 async function automation(result) {
   const state=result || await call(api+'automation');
-  el('autoStatus').textContent='Automatic replies '+(state.enabled?'on':'off')+' · '+state.health+(state.checked?' · '+new Date(state.checked).toLocaleTimeString():'');
-  el('toggleAuto').textContent=state.enabled?'Pause automatic replies':'Resume automatic replies';
+  el('modeInfo').textContent=state.mode==='auto'?'Automatic routine replies · exceptions require review':'Supervised mode · drafts only, nothing sent automatically';
+  el('setMode').textContent=state.mode==='auto'?'Switch to supervised':'Enable routine auto-replies';
+  el('setMode').onclick=()=>run(async()=>{const mode=state.mode==='auto'?'draft':'auto';if(mode==='auto'&&!confirm('Enable future automatic routine replies for Wolli Creek guests? Refunds, access issues, changes and exceptions still require your review.'))return; await automation(await call(api+'mode',{mode}));});
+  el('kbStatus').textContent=state.knowledgeCount+' Hostex FAQs synced'+(state.knowledgeAt?' · '+new Date(state.knowledgeAt).toLocaleString():'')+' · Webhook: '+state.webhook;
+  el('autoStatus').textContent='Inbox monitoring '+(state.enabled?'on':'off')+' · '+state.health+(state.checked?' · '+new Date(state.checked).toLocaleTimeString():'');
+  el('toggleAuto').textContent=state.enabled?'Pause monitoring':'Resume monitoring';
   el('toggleAuto').onclick=()=>run(async()=>automation(await call(api+'switch',{enabled:!state.enabled})));
   el('queue').replaceChildren();
   if(!state.review.length) el('queue').textContent='No messages waiting.';
@@ -91,7 +95,7 @@ el('more').onclick=()=>run(()=>inbox(false));
 el('generate').onclick=()=>run(async()=>{
   const conversation=selected?[selected.property,el('history').textContent].join('\n').slice(-16000):el('prompt').value.trim();
   if(!conversation.trim()) throw Error('Enter a guest message first.');
-  const result=await call(api+'draft',{conversation});
+  const result=await call(api+'draft'+(selected?'?id='+encodeURIComponent(selected.id):''),{conversation});
   el('reply').value=result.reply;
 });
 el('copy').onclick=()=>run(async()=>{
@@ -108,6 +112,19 @@ el('send').onclick=()=>run(async()=>{
 if(sessionStorage.getItem(sessionKey)) run(start); else el('signin').hidden=false;
 
 if(location.hash==='#test') el('tester').open=true;
+function showHostexKb(entries){
+  const list=el('hostexKbList');list.replaceChildren();
+  if(!entries.length)list.textContent='No synced FAQs yet.';
+  for(const e of entries){const item=document.createElement('details'),q=document.createElement('summary'),a=document.createElement('p');q.textContent=e.question;a.textContent=e.answer;item.append(q,a);list.append(item);}
+}
+el('hostexKb').ontoggle=()=>{if(el('hostexKb').open&&!el('desk').hidden)run(async()=>showHostexKb((await call(api+'hostex-knowledge')).entries));};
+el('syncKb').onclick=()=>run(async()=>{const data=await call(api+'sync-knowledge',{});showHostexKb(data.entries);el('hostexKb').open=true;await automation();el('notice').textContent=data.count+' Hostex FAQs synced.';});
+el('learnThread').onclick=()=>run(async()=>{
+  if(!selected)return;
+  const data=await call(api+'suggest-faq?id='+encodeURIComponent(selected.id),{});
+  editFaq(null,data.question);el('faqAnswer').value=data.answer;el('teach').open=true;
+  el('notice').textContent='Review this proposed FAQ and remove private details before saving.';
+});
 el('trySample').onclick=()=>run(async()=>{
   el('sampleResult').textContent='Testing…';
   try {
