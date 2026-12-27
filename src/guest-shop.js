@@ -1,6 +1,6 @@
 // Stay extras: isolated tables in the existing D1 binding, owner auth shared with rental.
 const PAYID='hi@prohouse.com.au';
-const REFUND_POLICY_VERSION='2026-12-27-v1';
+const REFUND_POLICY_VERSION='2026-12-27-v2';
 const seeds=[
  ['amenities','Bathroom amenity set','Mini shampoo, body wash and toilet roll.',500,'Amenities'],
  ['towel','Fresh towel set','One fresh bath towel and one bath mat.',1000,'Amenities'],
