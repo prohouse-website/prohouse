@@ -1,0 +1,12 @@
+# ProHouse Wolli Creek guest shop
+
+- Guest: /G015262/shop/
+- Admin: /operations/shop/ (existing rental portal owner login)
+- Uses separate shop_services, shop_orders and shop_mail tables in LONGSTAY_DB, created on first shop request. No existing rental rows are edited.
+- Existing RESEND_API_KEY and verified no-reply@prohouse.com.au sender are required. Guest and hi@prohouse.com.au receive pending PayID acknowledgements and paid confirmations. Outbox retries every five minutes.
+- Configure Cloudflare Worker secret STRIPE_SECRET_KEY (Stripe secret API key, never public) and SHOP_STRIPE_WEBHOOK_SECRET (the endpoint signing secret).
+- Configure Stripe webhook destination https://www.prohouse.com.au/api/shop/stripe/webhook for checkout.session.completed and checkout.session.async_payment_succeeded. Stripe card checkouts remain disabled until both secrets are configured. Non-production origins only support Stripe test keys.
+- Before live use, verify the four starter prices, confirm PayID ownership, email sender, and run a Stripe test-mode payment plus a PayID order/verification test. Do not use a live key for preview testing.
+- PayID requires manual cleared-funds verification. The 10% discount is calculated on the server in integer cents.
+- Payment does not guarantee the requested service date/time; availability needs arranging.
+- Test: node --test test/guest-shop.test.mjs (Node 24, SQLite-backed D1 mock). Tests do not transact or email real guests.
