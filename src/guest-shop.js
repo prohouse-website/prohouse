@@ -1,5 +1,6 @@
 // Stay extras: isolated tables in the existing D1 binding, owner auth shared with rental.
 const PAYID='hi@prohouse.com.au';
+const REFUND_POLICY_VERSION='2026-12-27-v1';
 const seeds=[
  ['amenities','Bathroom amenity set','Mini shampoo, body wash and toilet roll.',500,'Amenities'],
  ['towel','Fresh towel set','One fresh bath towel and one bath mat.',1000,'Amenities'],
@@ -19,6 +20,7 @@ async function setup(db){
   db.prepare('CREATE TABLE IF NOT EXISTS shop_services (id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL, cents INTEGER NOT NULL, category TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_orders (id TEXT PRIMARY KEY, ref TEXT UNIQUE NOT NULL, guest TEXT NOT NULL, email TEXT NOT NULL, room TEXT NOT NULL, requested_date TEXT NOT NULL, booking TEXT NOT NULL, notes TEXT NOT NULL, items TEXT NOT NULL, subtotal INTEGER NOT NULL, total INTEGER NOT NULL, method TEXT NOT NULL, status TEXT NOT NULL, stripe_session TEXT, created TEXT NOT NULL, paid_at TEXT)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_migrations (id TEXT PRIMARY KEY)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS shop_order_policy (order_id TEXT PRIMARY KEY, version TEXT NOT NULL, accepted_at TEXT NOT NULL)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_mail (id TEXT PRIMARY KEY, order_id TEXT NOT NULL, stage TEXT NOT NULL, recipient TEXT NOT NULL, sent_at TEXT)')
  ]);
  // Seed once only; removed items remain inactive rather than being restored.
@@ -30,10 +32,10 @@ async function setup(db){
 }
 export function totalFor(subtotal,method){return method==='payid'?subtotal-Math.round(subtotal*.1):subtotal}
 export function validateOrder(body,services,today){
- const guest=clean(body.guest,120),email=clean(body.email,254),room=clean(body.room,20),date=clean(body.date,10);
+ const guest=clean(body.guest,120),email='',room=clean(body.room,20),date=clean(body.date,10);
  if(!guest||!['1','2','3'].includes(room))throw Error('Enter your name and room.');
- if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Enter a valid email address or leave it blank.');
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<today)throw Error('Choose a valid service date from today onwards.');
+ if(body.refundPolicyAccepted!==REFUND_POLICY_VERSION)throw Error('Please read and agree to the refund policy before payment.');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<=today)throw Error('Choose a valid service date from tomorrow onwards.');
  if(!['stripe','payid'].includes(body.method)||!Array.isArray(body.items)||!body.items.length||body.items.length>25)throw Error('Choose a service and payment method.');
  const seen=new Set();
  const items=body.items.map(i=>{
@@ -110,14 +112,13 @@ export async function guestShop(req,env,ctx,authorise){
    if(data.method==='stripe'&&!enabledStripe(env,url.origin))return err('Card payments are not available yet.',503);
    const id=crypto.randomUUID(),ref='PH-'+id.slice(0,8).toUpperCase();
    const status=data.method==='payid'?'awaiting_payment':'stripe_pending';
-   await db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now()).run();
+   await db.batch([db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now()),db.prepare('INSERT INTO shop_order_policy (order_id,version,accepted_at) VALUES (?,?,?)').bind(id,REFUND_POLICY_VERSION,now())]);
    if(data.method==='payid'){
     const o={...data,id,ref};await enqueue(db,o,'pending');
     ctx?.waitUntil?.(deliver(env,id));
     return json({ref,total:data.total,payid:PAYID,status});
    }
    const p=new URLSearchParams({mode:'payment',success_url:url.origin+'/G015262/shop/?order='+id,cancel_url:url.origin+'/G015262/shop/?cancelled=1',client_reference_id:id,'metadata[shop_order_id]':id,'payment_method_types[0]':'card'});
-   if(data.email)p.set('customer_email',data.email);
    data.items.forEach((i,n)=>{const k='line_items['+n+']';p.set(k+'[quantity]',i.qty);p.set(k+'[price_data][currency]','aud');p.set(k+'[price_data][unit_amount]',i.cents);p.set(k+'[price_data][product_data][name]',i.name)});
    const r=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:'Bearer '+env.STRIPE_SECRET_KEY,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':'shop-'+id},body:p,signal:AbortSignal.timeout(15000)});
    if(!r.ok)return err('Card checkout is temporarily unavailable. No payment has been confirmed.',502);
