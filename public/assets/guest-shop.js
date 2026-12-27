@@ -15,7 +15,7 @@ function draw(){const target=$('catalogue');target.replaceChildren();for(const s
  if(!subtotal)cart.append(el('p','Your bag is empty.','muted'));
  const payid=form.elements.method.value==='payid',discount=payid?Math.round(subtotal*.1):0;
  $('subtotal').textContent=money(subtotal);$('discount-row').hidden=!discount;$('discount').textContent='−'+money(discount);$('total').textContent=money(subtotal-discount);
- $('purchase').textContent=payid?'Place PayID order':'Continue to secure payment';
+ $('purchase').textContent=payid?'Get PayID payment details':'Continue to secure payment';
  $('purchase').disabled=!subtotal||busy||!form.elements.method.value||!form.elements.refundPolicyAccepted.checked;
 }
 function change(id,delta){if(busy)return;bag.set(id,Math.max(0,Math.min(10,(bag.get(id)||0)+delta)));draw()}
@@ -27,7 +27,7 @@ function showResult(title,lines){const box=$('result');box.replaceChildren(el('h
 form.onsubmit=async e=>{e.preventDefault();if(busy)return;updateMinDate();if(!form.reportValidity())return;busy=true;$('notice').textContent='';draw();try{
  const data=Object.fromEntries(new FormData(form));data.items=[...bag].filter(([,qty])=>qty>0).map(([id,qty])=>({id,qty}));const result=await api('checkout',data);
  if(result.url){location.assign(result.url);return}
- showResult('Order received', ['Order '+result.ref,'Transfer '+money(result.total)+' to PayID '+result.payid+'.','Use '+result.ref+' as your payment reference.','Your order is awaiting payment. Please keep your order reference.']);
+ showResult('Awaiting PayID payment', ['Your service is not confirmed until your PayID payment has been received and cleared in our bank account.','Order '+result.ref,'Transfer '+money(result.total)+' to PayID '+result.payid+'.','Use '+result.ref+' as your payment reference. Please keep your order reference.']);
  $('result').append(button('Copy PayID',()=>navigator.clipboard.writeText(result.payid),'secondary'),button('Copy reference',()=>navigator.clipboard.writeText(result.ref),'secondary'));
  }catch(e){$('notice').textContent=e.message}finally{busy=false;draw()}
 };
