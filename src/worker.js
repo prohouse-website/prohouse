@@ -24,6 +24,13 @@ import { usageEvent, sendShareBillDailySummary, logShareBillEvent } from './shar
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Remove the ChatGPT attribution from public-facing URLs, without dropping other parameters.
+    if ((request.method === 'GET' || request.method === 'HEAD') &&
+        (url.hostname === 'www.prohouse.com.au' || url.hostname === 'prohouse.com.au') &&
+        url.searchParams.getAll('utm_source').includes('chatgpt.com')) {
+      url.searchParams.delete('utm_source', 'chatgpt.com');
+      return Response.redirect(url, 302);
+    }
     const path = url.pathname;
     if (path.startsWith('/api/inspect/')) return inspectAPI(request,env);
     if (path === '/operations/invoice' || path.startsWith('/operations/invoice/')) return invoicePortal(request,env);
