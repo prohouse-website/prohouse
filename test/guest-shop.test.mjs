@@ -14,6 +14,8 @@ test('PayID rounding, input validation and trusted catalogue pricing',()=>{
  assert.equal(totalFor(1999,'payid'),1799);assert.equal(totalFor(1999,'stripe'),1999);
  const catalogue=[{id:'towel',name:'Towel',cents:1000,active:1}];
  const x=validateOrder({...order,items:[{id:'towel',qty:2,cents:1}]},catalogue,'2026-01-01');assert.equal(x.total,1800);
+ assert.equal(validateOrder({...order,email:'',booking:'ignored',notes:'ignored'},catalogue,'2026-01-01').email,'');
+ assert.throws(()=>validateOrder({...order,email:'bad address'},catalogue,'2026-01-01'));
  assert.throws(()=>validateOrder({...order,items:[{id:'towel',qty:0}]},catalogue,'2026-01-01'));
  assert.throws(()=>validateOrder({...order,items:[{id:'towel',qty:1},{id:'towel',qty:1}]},catalogue,'2026-01-01'));
  assert.throws(()=>validateOrder({...order,date:'2026-02-30'},catalogue,'2026-01-01'));
@@ -26,7 +28,7 @@ test('catalogue, admin access, PayID order, confirmation and repeat verification
  try{
  const call=async(path,body,auth=authorised)=>guestShop(req(path,body),env,ctx,auth);
  assert.equal((await call('admin/orders',null,async()=>false)).status,403);
- const c=await (await call('catalogue')).json();assert.equal(c.services.length,4);assert.equal(c.stripe,false);
+ const c=await (await call('catalogue')).json();assert.equal(c.services.length,4);assert.equal(c.stripe,false);assert.equal(c.services.find(s=>s.id==='towel').description,'One fresh bath towel and one bath mat.');
  const result=await (await call('checkout',order)).json();assert.equal(result.status,'awaiting_payment');assert.equal(result.total,1800);
  await Promise.all(jobs.splice(0));assert.equal(calls.length,2);
  const {orders}=await (await call('admin/orders')).json();assert.equal(orders[0].email,order.email);
@@ -39,6 +41,12 @@ test('catalogue, admin access, PayID order, confirmation and repeat verification
  await call('admin/services',{name:'Ironing',description:'Iron one item',category:'Housekeeping',cents:800,active:true});
  assert.equal((await (await call('catalogue')).json()).services.length,4);
  await retryShopMail(env);assert.equal(calls.length,4);
+ const anonymousEmail=await (await call('checkout',{...order,email:'',items:[{id:'amenities',qty:1}],booking:'ignore',notes:'ignore'})).json();
+ assert.equal(anonymousEmail.total,450);
+ await Promise.all(jobs.splice(0));assert.equal(calls.length,5);assert.deepEqual(calls.at(-1).to,['hi@prohouse.com.au']);
+ const noEmail=(await (await call('admin/orders')).json()).orders.find(o=>o.ref===anonymousEmail.ref);
+ assert.equal(noEmail.email,'');assert.equal(noEmail.booking,'');assert.equal(noEmail.notes,'');
+ await call('admin/verify',{id:noEmail.id});await Promise.all(jobs.splice(0));assert.equal(calls.length,6);assert.deepEqual(calls.at(-1).to,['hi@prohouse.com.au']);
  }finally{globalThis.fetch=old}
 });
 async function sign(raw,secret,ts){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=Buffer.from(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(ts+'.'+raw))).toString('hex');return 't='+ts+',v1='+sig}
