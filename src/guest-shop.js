@@ -1,4 +1,4 @@
-import {requestDateError} from '../public/assets/guest-shop-dates.js';
+import {requestDateError,validDate,sydneyToday} from '../public/assets/guest-shop-dates.js';
 // Stay extras: isolated tables in the existing D1 binding, owner auth shared with rental.
 const PAYID='hi@prohouse.com.au';
 const REFUND_POLICY_VERSION='2026-12-27-v2';
@@ -20,6 +20,7 @@ async function setup(db){
  await db.batch([
   db.prepare('CREATE TABLE IF NOT EXISTS shop_services (id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL, cents INTEGER NOT NULL, category TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_orders (id TEXT PRIMARY KEY, ref TEXT UNIQUE NOT NULL, guest TEXT NOT NULL, email TEXT NOT NULL, room TEXT NOT NULL, requested_date TEXT NOT NULL, booking TEXT NOT NULL, notes TEXT NOT NULL, items TEXT NOT NULL, subtotal INTEGER NOT NULL, total INTEGER NOT NULL, method TEXT NOT NULL, status TEXT NOT NULL, stripe_session TEXT, created TEXT NOT NULL, paid_at TEXT)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS shop_blackouts (day TEXT PRIMARY KEY, created TEXT NOT NULL)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_migrations (id TEXT PRIMARY KEY)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_order_policy (order_id TEXT PRIMARY KEY, version TEXT NOT NULL, accepted_at TEXT NOT NULL)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_mail (id TEXT PRIMARY KEY, order_id TEXT NOT NULL, stage TEXT NOT NULL, recipient TEXT NOT NULL, sent_at TEXT)')
@@ -101,7 +102,8 @@ export async function guestShop(req,env,ctx,authorise){
   await setup(db);
   if(path==='catalogue'&&method==='GET'){
    const {results}=await db.prepare('SELECT id,name,description,cents,category,active FROM shop_services WHERE active=1 ORDER BY category,name').all();
-   return json({services:results,stripe:enabledStripe(env,url.origin),payid:!!env.RESEND_API_KEY});
+   const {results:blocks}=await db.prepare('SELECT day FROM shop_blackouts WHERE day>=? ORDER BY day').bind(sydneyToday()).all();
+   return json({services:results,stripe:enabledStripe(env,url.origin),payid:!!env.RESEND_API_KEY,blockedDates:blocks.map(b=>b.day)});
   }
   if(path==='checkout'&&method==='POST'){
    if(!env.RESEND_API_KEY)return err('Ordering is temporarily unavailable.',503);
@@ -113,7 +115,8 @@ export async function guestShop(req,env,ctx,authorise){
    if(data.method==='stripe'&&!enabledStripe(env,url.origin))return err('Card payments are not available yet.',503);
    const id=crypto.randomUUID(),ref='PH-'+id.slice(0,8).toUpperCase();
    const status=data.method==='payid'?'awaiting_payment':'stripe_pending';
-   await db.batch([db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now()),db.prepare('INSERT INTO shop_order_policy (order_id,version,accepted_at) VALUES (?,?,?)').bind(id,REFUND_POLICY_VERSION,now())]);
+   const inserted=await db.batch([db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM shop_blackouts WHERE day=?)').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now(),data.date),db.prepare('INSERT INTO shop_order_policy (order_id,version,accepted_at) SELECT id,?,? FROM shop_orders WHERE id=?').bind(REFUND_POLICY_VERSION,now(),id)]);
+   if(!inserted[0].meta.changes)return err('This requested date is unavailable. Choose another date.');
    if(data.method==='payid'){
     const o={...data,id,ref};await enqueue(db,o,'pending');
     ctx?.waitUntil?.(deliver(env,id));
@@ -141,6 +144,13 @@ export async function guestShop(req,env,ctx,authorise){
    const id=url.searchParams.get('order');if(!/^[0-9a-f-]{36}$/.test(id||''))return err('Invalid order.',400);
    const o=await db.prepare('SELECT ref,status,total FROM shop_orders WHERE id=?').bind(id).first();
    return o?json(o):err('Order not found.',404);
+  }
+  if(path==='admin/blackouts'&&method==='GET'){const {results}=await db.prepare('SELECT day FROM shop_blackouts WHERE day>=? ORDER BY day').bind(sydneyToday()).all();return json({blockedDates:results.map(r=>r.day)})}
+  if(path==='admin/blackouts'&&method==='POST'){
+   const b=await requestBody(req);
+   if(b.action==='unblock'){if(!validDate(b.date))return err('Choose a valid date.');await db.prepare('DELETE FROM shop_blackouts WHERE day=?').bind(b.date).run();return json({ok:true})}
+   if(b.action!=='block'||!validDate(b.start)||!validDate(b.end)||b.start<sydneyToday()||b.end<b.start||(Date.parse(b.end)-Date.parse(b.start))/86400000>365)return err('Choose a valid date or date range of up to 366 days.');
+   await db.prepare("WITH RECURSIVE days(day) AS (SELECT ? UNION ALL SELECT date(day,'+1 day') FROM days WHERE day < ?) INSERT OR IGNORE INTO shop_blackouts (day,created) SELECT day,? FROM days").bind(b.start,b.end,now()).run();return json({ok:true});
   }
   if(path==='admin/catalogue'&&method==='GET')return json({services:(await db.prepare('SELECT * FROM shop_services ORDER BY active DESC,category,name').all()).results});
   if(path==='admin/services'&&method==='POST'){
