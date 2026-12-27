@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {holidayName,nswPublicHolidays,requestDateError,sydneyToday} from '../public/assets/guest-shop-dates.js';
 import {DatabaseSync} from 'node:sqlite';
 import {guestShop,validateOrder,totalFor,verifyStripeSignature,retryShopMail} from '../src/guest-shop.js';
 const origin='https://www.prohouse.com.au';
@@ -9,7 +10,7 @@ function d1(){
  return {prepare:wrap,batch:async a=>Promise.all(a.map(x=>x.run()))};
 }
 function req(path,body,headers={}){return new Request(origin+'/api/shop/'+path,{method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:body?JSON.stringify(body):undefined})}
-const order={guest:'Test Guest',email:'guest@example.com',refundPolicyAccepted:'2026-12-27-v2',room:'2',date:'2099-01-01',method:'payid',items:[{id:'towel',qty:2}]};
+const order={guest:'Test Guest',email:'guest@example.com',refundPolicyAccepted:'2026-12-27-v2',room:'2',date:'2099-02-15',method:'payid',items:[{id:'towel',qty:2}]};
 test('PayID rounding, input validation and trusted catalogue pricing',()=>{
  assert.equal(totalFor(1999,'payid'),1799);assert.equal(totalFor(1999,'stripe'),1999);
  const catalogue=[{id:'towel',name:'Towel',cents:1000,active:1}];
@@ -72,4 +73,14 @@ test('Stripe checkout and signed payment confirmation',async()=>{
  assert.equal((await webhook()).status,200);await Promise.all(jobs.splice(0));assert.equal(emails.length,1);
  assert.equal((await webhook()).status,200);await Promise.all(jobs.splice(0));assert.equal(emails.length,1);
  }finally{globalThis.fetch=old}
+});
+
+test('NSW public holidays, observed holidays and Sydney date restrictions',()=>{
+ const expected2026=['2026-01-01','2026-01-26','2026-04-03','2026-04-04','2026-04-05','2026-04-06','2026-04-25','2026-04-27','2026-06-08','2026-10-05','2026-12-25','2026-12-26','2026-12-28'];
+ const expected2027=['2027-01-01','2027-01-26','2027-03-26','2027-03-27','2027-03-28','2027-03-29','2027-04-25','2027-04-26','2027-06-14','2027-10-04','2027-12-25','2027-12-26','2027-12-27','2027-12-28'];
+ assert.deepEqual([...nswPublicHolidays(2026).keys()].sort(),expected2026);assert.deepEqual([...nswPublicHolidays(2027).keys()].sort(),expected2027);
+ assert.equal(holidayName('2028-01-03'),"New Year's Day (observed)");assert.equal(holidayName('2027-08-02'),'');
+ assert.equal(sydneyToday(new Date('2026-12-27T13:30:00Z')),'2026-12-28');
+ const catalogue=[{id:'towel',name:'Towel',cents:1000,active:1}];for(const method of ['stripe','payid'])for(const date of expected2027)assert.throws(()=>validateOrder({...order,date,method},catalogue,'2026-12-27'),/public holidays/);
+ assert.throws(()=>validateOrder({...order,date:'2026-12-28'},catalogue,'2026-12-27'),/public holidays/);assert.equal(validateOrder({...order,date:'2026-12-29'},catalogue,'2026-12-27').date,'2026-12-29');assert.ok(requestDateError('2026-12-27','2026-12-27'));
 });
