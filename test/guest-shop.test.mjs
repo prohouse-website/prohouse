@@ -9,7 +9,7 @@ function d1(){
  return {prepare:wrap,batch:async a=>Promise.all(a.map(x=>x.run()))};
 }
 function req(path,body,headers={}){return new Request(origin+'/api/shop/'+path,{method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:body?JSON.stringify(body):undefined})}
-const order={guest:'Test Guest',email:'guest@example.com',refundPolicyAccepted:'2026-12-27-v1',room:'2',date:'2099-01-01',method:'payid',items:[{id:'towel',qty:2}]};
+const order={guest:'Test Guest',email:'guest@example.com',refundPolicyAccepted:'2026-12-27-v2',room:'2',date:'2099-01-01',method:'payid',items:[{id:'towel',qty:2}]};
 test('PayID rounding, input validation and trusted catalogue pricing',()=>{
  assert.equal(totalFor(1999,'payid'),1799);assert.equal(totalFor(1999,'stripe'),1999);
  const catalogue=[{id:'towel',name:'Towel',cents:1000,active:1}];
@@ -18,7 +18,7 @@ test('PayID rounding, input validation and trusted catalogue pricing',()=>{
  assert.equal(validateOrder({...order,email:'bad address'},catalogue,'2026-01-01').email,'');
  for(const date of ['', '2025-12-31','2026-01-01'])assert.throws(()=>validateOrder({...order,date},catalogue,'2026-01-01'),/tomorrow/);
  assert.equal(validateOrder({...order,date:'2026-01-02'},catalogue,'2026-01-01').date,'2026-01-02');
- for(const method of ['payid','stripe'])for(const refundPolicyAccepted of [undefined,false,'old-version'])assert.throws(()=>validateOrder({...order,method,refundPolicyAccepted},catalogue,'2026-01-01'),/refund policy/);
+ for(const method of ['payid','stripe'])for(const refundPolicyAccepted of [undefined,false,'old-version','2026-12-27-v1'])assert.throws(()=>validateOrder({...order,method,refundPolicyAccepted},catalogue,'2026-01-01'),/refund policy/);
  assert.throws(()=>validateOrder({...order,items:[{id:'towel',qty:0}]},catalogue,'2026-01-01'));
  assert.throws(()=>validateOrder({...order,items:[{id:'towel',qty:1},{id:'towel',qty:1}]},catalogue,'2026-01-01'));
  assert.throws(()=>validateOrder({...order,date:'2026-02-30'},catalogue,'2026-01-01'));
@@ -36,7 +36,7 @@ test('catalogue, admin access, PayID order, confirmation and repeat verification
  const result=await (await call('checkout',order)).json();assert.equal(result.status,'awaiting_payment');assert.equal(result.total,1800);
  await Promise.all(jobs.splice(0));assert.equal(calls.length,1);
  const {orders}=await (await call('admin/orders')).json();assert.equal(orders[0].email,'');
- assert.equal((await env.LONGSTAY_DB.prepare('SELECT version FROM shop_order_policy WHERE order_id=?').bind(orders[0].id).first()).version,'2026-12-27-v1');
+ assert.equal((await env.LONGSTAY_DB.prepare('SELECT version FROM shop_order_policy WHERE order_id=?').bind(orders[0].id).first()).version,'2026-12-27-v2');
  await call('admin/verify',{id:orders[0].id});await Promise.all(jobs.splice(0));assert.equal(calls.length,2);
  await call('admin/verify',{id:orders[0].id});await Promise.all(jobs.splice(0));assert.equal(calls.length,2);
  assert.equal((await (await call('status?order='+orders[0].id)).json()).status,'paid');
