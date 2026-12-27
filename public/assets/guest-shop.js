@@ -16,17 +16,18 @@ function draw(){const target=$('catalogue');target.replaceChildren();for(const s
  const payid=form.elements.method.value==='payid',discount=payid?Math.round(subtotal*.1):0;
  $('subtotal').textContent=money(subtotal);$('discount-row').hidden=!discount;$('discount').textContent='−'+money(discount);$('total').textContent=money(subtotal-discount);
  $('purchase').textContent=payid?'Place PayID order':'Continue to secure payment';
- $('purchase').disabled=!subtotal||busy||!form.elements.method.value;
+ $('purchase').disabled=!subtotal||busy||!form.elements.method.value||!form.elements.refundPolicyAccepted.checked;
 }
 function change(id,delta){if(busy)return;bag.set(id,Math.max(0,Math.min(10,(bag.get(id)||0)+delta)));draw()}
 form.onchange=draw;
-form.elements.date.min=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+function updateMinDate(){const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());form.elements.date.min=new Date(Date.parse(today+'T00:00:00Z')+86400000).toISOString().slice(0,10)}
+updateMinDate();window.addEventListener('focus',updateMinDate);
 const params=new URLSearchParams(location.search);
 function showResult(title,lines){const box=$('result');box.replaceChildren(el('h3',title),...lines.map(l=>el('p',l)));box.hidden=false;form.hidden=true;$('cart').hidden=true;}
-form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('notice').textContent='';draw();try{
+form.onsubmit=async e=>{e.preventDefault();if(busy)return;updateMinDate();if(!form.reportValidity())return;busy=true;$('notice').textContent='';draw();try{
  const data=Object.fromEntries(new FormData(form));data.items=[...bag].filter(([,qty])=>qty>0).map(([id,qty])=>({id,qty}));const result=await api('checkout',data);
  if(result.url){location.assign(result.url);return}
- showResult('Order received', ['Order '+result.ref,'Transfer '+money(result.total)+' to PayID '+result.payid+'.','Use '+result.ref+' as your payment reference.',data.email?'Your order is awaiting payment. We’ll email your invoice after the funds have been verified.':'Your order is awaiting payment. Please keep your order reference.']);
+ showResult('Order received', ['Order '+result.ref,'Transfer '+money(result.total)+' to PayID '+result.payid+'.','Use '+result.ref+' as your payment reference.','Your order is awaiting payment. Please keep your order reference.']);
  $('result').append(button('Copy PayID',()=>navigator.clipboard.writeText(result.payid),'secondary'),button('Copy reference',()=>navigator.clipboard.writeText(result.ref),'secondary'));
  }catch(e){$('notice').textContent=e.message}finally{busy=false;draw()}
 };
@@ -35,7 +36,7 @@ async function load(){try{
  const stripe=form.querySelector('[value=stripe]'),payid=form.querySelector('[value=payid]');stripe.disabled=!data.stripe;payid.disabled=!data.payid;stripe.checked=data.stripe;payid.checked=!data.stripe&&data.payid;
  if(!data.stripe)stripe.closest('label').querySelector('small').textContent='Currently unavailable';
  draw();
- if(params.has('order')){const check=async()=>{try{const o=await api('status?order='+encodeURIComponent(params.get('order')));showResult(o.status==='paid'?'Payment confirmed':'Checking payment',['Order '+o.ref,'Total '+money(o.total),o.status==='paid'?'Your service request has been received. If you supplied an email address, check your inbox for your invoice.':'Waiting for Stripe to confirm your payment.']);if(o.status!=='paid')setTimeout(check,4000)}catch(e){$('notice').textContent=e.message}};await check()}
+ if(params.has('order')){const check=async()=>{try{const o=await api('status?order='+encodeURIComponent(params.get('order')));showResult(o.status==='paid'?'Payment confirmed':'Checking payment',['Order '+o.ref,'Total '+money(o.total),o.status==='paid'?'Your service request has been received. Please keep your order reference.':'Waiting for Stripe to confirm your payment.']);if(o.status!=='paid')setTimeout(check,4000)}catch(e){$('notice').textContent=e.message}};await check()}
  if(params.has('cancelled'))$('notice').textContent='Card checkout was cancelled. You can place a new order.';
  }catch(e){$('catalogue').textContent='We could not load services. Please refresh or contact ProHouse.';$('notice').textContent=e.message}}
 load();
