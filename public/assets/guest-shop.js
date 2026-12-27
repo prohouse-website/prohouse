@@ -27,8 +27,11 @@ function showResult(title,lines){const box=$('result');box.replaceChildren(el('h
 form.onsubmit=async e=>{e.preventDefault();if(busy)return;updateMinDate();if(!form.reportValidity())return;busy=true;$('notice').textContent='';draw();try{
  const data=Object.fromEntries(new FormData(form));data.items=[...bag].filter(([,qty])=>qty>0).map(([id,qty])=>({id,qty}));const result=await api('checkout',data);
  if(result.url){location.assign(result.url);return}
- showResult('Awaiting PayID payment', ['Your service is not confirmed until your PayID payment has been received and cleared in our bank account.','Order '+result.ref,'Transfer '+money(result.total)+' to PayID '+result.payid+'.','Use '+result.ref+' as your payment reference. Please keep your order reference.']);
- $('result').append(button('Copy PayID',()=>navigator.clipboard.writeText(result.payid),'secondary'),button('Copy reference',()=>navigator.clipboard.writeText(result.ref),'secondary'));
+ showResult('Awaiting PayID payment', ['Your service is not confirmed until your PayID payment has been received and cleared in our bank account.']);
+ const details=el('div',undefined,'payid-details');
+ const paymentField=(label,value,copyValue,copyLabel,modifier='')=>{const row=el('div',undefined,'payid-detail '+modifier),heading=el('span',label,'payid-detail-label'),content=el('strong',value,'payid-detail-value');row.append(heading,content);if(copyValue!==undefined){const copy=button(copyLabel,async()=>{try{await navigator.clipboard.writeText(copyValue);copy.textContent='Copied';setTimeout(()=>{copy.textContent=copyLabel},1800)}catch{$('notice').textContent='Unable to copy automatically. Please select and copy the text.'}},'secondary');row.append(copy)}return row};
+ details.append(paymentField('Amount to transfer',money(result.total),(result.total/100).toFixed(2),'Copy amount','payid-amount'),paymentField('PayID email',result.payid,result.payid,'Copy PayID'),paymentField('Payment reference',result.ref,result.ref,'Copy reference'));
+ $('result').append(details,el('p','Enter the payment reference in your banking app. Please keep it for your records.','small'));
  }catch(e){$('notice').textContent=e.message}finally{busy=false;draw()}
 };
 async function load(){try{
