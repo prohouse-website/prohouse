@@ -31,7 +31,8 @@ form.onsubmit=async e=>{e.preventDefault();if(busy)return;updateMinDate();if(!fo
  const details=el('div',undefined,'payid-details');
  const paymentField=(label,value,copyValue,copyLabel,modifier='')=>{const row=el('div',undefined,'payid-detail '+modifier),heading=el('span',label,'payid-detail-label'),content=el('strong',value,'payid-detail-value');row.append(heading,content);if(copyValue!==undefined){const copy=button(copyLabel,async()=>{try{await navigator.clipboard.writeText(copyValue);copy.textContent='Copied';setTimeout(()=>{copy.textContent=copyLabel},1800)}catch{$('notice').textContent='Unable to copy automatically. Please select and copy the text.'}},'secondary');row.append(copy)}return row};
  details.append(paymentField('Amount to transfer',money(result.total),(result.total/100).toFixed(2),'Copy amount','payid-amount'),paymentField('PayID email',result.payid,result.payid,'Copy PayID'),paymentField('Payment reference',result.ref,result.ref,'Copy reference'));
- $('result').append(details,el('p','Enter the payment reference in your banking app. Please keep it for your records.','small'));
+ const backToCart=button('Back to cart / change payment method',()=>{const box=$('result');box.hidden=true;box.replaceChildren();form.hidden=false;$('cart').hidden=false;$('notice').textContent='';draw();form.querySelector('fieldset')?.scrollIntoView({behavior:'smooth',block:'center'});},'secondary');
+ $('result').append(details,el('p','Enter the payment reference in your banking app. Please keep it for your records.','small'),el('p','Only return to the cart if you have not transferred the payment. If you have already paid, please do not pay again.','small'),backToCart);
  }catch(e){$('notice').textContent=e.message}finally{busy=false;draw()}
 };
 async function load(){try{
