@@ -27,7 +27,7 @@ function showResult(title,lines){const box=$('result');box.replaceChildren(el('h
 form.onsubmit=async e=>{e.preventDefault();if(busy)return;updateMinDate();if(!form.reportValidity())return;busy=true;$('notice').textContent='';draw();try{
  const data=Object.fromEntries(new FormData(form));data.items=[...bag].filter(([,qty])=>qty>0).map(([id,qty])=>({id,qty}));const result=await api('checkout',data);
  if(result.url){location.assign(result.url);return}
- showResult('Awaiting PayID payment', ['Your service is not confirmed until your PayID payment has been received and cleared in our bank account.']);
+ showResult('Awaiting PayID payment', ['Your service is not confirmed until your PayID payment has been received and cleared in our bank account.','Your requested date is subject to availability and is not confirmed by payment.']);
  const details=el('div',undefined,'payid-details');
  const paymentField=(label,value,copyValue,copyLabel,modifier='')=>{const row=el('div',undefined,'payid-detail '+modifier),heading=el('span',label,'payid-detail-label'),content=el('strong',value,'payid-detail-value');row.append(heading,content);if(copyValue!==undefined){const copy=button(copyLabel,async()=>{try{await navigator.clipboard.writeText(copyValue);copy.textContent='Copied';setTimeout(()=>{copy.textContent=copyLabel},1800)}catch{$('notice').textContent='Unable to copy automatically. Please select and copy the text.'}},'secondary');row.append(copy)}return row};
  details.append(paymentField('Amount to transfer',money(result.total),(result.total/100).toFixed(2),'Copy amount','payid-amount'),paymentField('PayID email',result.payid,result.payid,'Copy PayID'),paymentField('Payment reference',result.ref,result.ref,'Copy reference'));
@@ -40,7 +40,7 @@ async function load(){try{
  const stripe=form.querySelector('[value=stripe]'),payid=form.querySelector('[value=payid]');stripe.disabled=!data.stripe;payid.disabled=!data.payid;stripe.checked=data.stripe;payid.checked=!data.stripe&&data.payid;
  if(!data.stripe)stripe.closest('label').querySelector('small').textContent='Currently unavailable';
  draw();
- if(params.has('order')){const check=async()=>{try{const o=await api('status?order='+encodeURIComponent(params.get('order')));showResult(o.status==='paid'?'Payment confirmed':'Checking payment',['Order '+o.ref,'Total '+money(o.total),o.status==='paid'?'Your service request has been received. Please keep your order reference.':'Waiting for Stripe to confirm your payment.']);if(o.status!=='paid')setTimeout(check,4000)}catch(e){$('notice').textContent=e.message}};await check()}
+ if(params.has('order')){const check=async()=>{try{const o=await api('status?order='+encodeURIComponent(params.get('order')));showResult(o.status==='paid'?'Payment confirmed':'Checking payment',['Order '+o.ref,'Total '+money(o.total),o.status==='paid'?'Your service request has been received. Your requested date is subject to availability and has not been confirmed. Please keep your order reference.':'Waiting for Stripe to confirm your payment.']);if(o.status!=='paid')setTimeout(check,4000)}catch(e){$('notice').textContent=e.message}};await check()}
  if(params.has('cancelled'))$('notice').textContent='Card checkout was cancelled. You can place a new order.';
  }catch(e){$('catalogue').textContent='We could not load services. Please refresh or contact ProHouse.';$('notice').textContent=e.message}}
 load();
