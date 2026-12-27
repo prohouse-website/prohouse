@@ -84,3 +84,13 @@ test('NSW public holidays, observed holidays and Sydney date restrictions',()=>{
  const catalogue=[{id:'towel',name:'Towel',cents:1000,active:1}];for(const method of ['stripe','payid'])for(const date of expected2027)assert.throws(()=>validateOrder({...order,date,method},catalogue,'2026-12-27'),/public holidays/);
  assert.throws(()=>validateOrder({...order,date:'2026-12-28'},catalogue,'2026-12-27'),/public holidays/);assert.equal(validateOrder({...order,date:'2026-12-29'},catalogue,'2026-12-27').date,'2026-12-29');assert.ok(requestDateError('2026-12-27','2026-12-27'));
 });
+
+test('admin blackout ranges block new orders and can be reopened',async()=>{
+ const env={LONGSTAY_DB:d1(),RESEND_API_KEY:'test'},jobs=[],old=globalThis.fetch;globalThis.fetch=async()=>Response.json({id:'mock'});const call=(path,body,auth=async()=>true)=>guestShop(req(path,body),env,{waitUntil:p=>jobs.push(p)},auth);
+ try{assert.equal((await call('admin/blackouts',{action:'block',start:'2099-02-15',end:'2099-02-17'},async()=>false)).status,403);assert.equal((await call('admin/blackouts',{action:'block',start:'2099-02-15',end:'2099-02-17'})).status,200);
+ assert.deepEqual((await (await call('catalogue')).json()).blockedDates,['2099-02-15','2099-02-16','2099-02-17']);assert.deepEqual((await (await call('admin/blackouts')).json()).blockedDates,['2099-02-15','2099-02-16','2099-02-17']);
+ assert.equal((await call('checkout',order)).status,400);env.STRIPE_SECRET_KEY='sk_test_mock';env.SHOP_STRIPE_WEBHOOK_SECRET='whsec_mock';assert.equal((await call('checkout',{...order,method:'stripe'})).status,400);assert.equal((await (await call('admin/orders')).json()).orders.length,0);
+ assert.equal((await call('admin/blackouts',{action:'unblock',date:'2099-02-15'})).status,200);assert.equal((await call('checkout',order)).status,200);await Promise.all(jobs);assert.equal((await (await call('admin/orders')).json()).orders.length,1);
+ assert.equal((await call('admin/blackouts',{action:'block',start:'2099-02-15',end:'2099-02-15'})).status,200);assert.equal((await (await call('admin/orders')).json()).orders.length,1);
+ }finally{globalThis.fetch=old}
+});
