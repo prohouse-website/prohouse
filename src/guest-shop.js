@@ -2,7 +2,7 @@
 const PAYID='hi@prohouse.com.au';
 const seeds=[
  ['amenities','Bathroom amenity set','Mini shampoo, body wash and toilet roll.',500,'Amenities'],
- ['towel','Fresh towel','One freshly laundered bath towel.',1000,'Amenities'],
+ ['towel','Fresh towel set','One fresh bath towel and one bath mat.',1000,'Amenities'],
  ['bathroom','Bathroom touch-up','A refresh of your private bathroom.',5500,'Housekeeping'],
  ['room','Full bedroom & bathroom clean','Housekeeping for your bedroom and private bathroom.',9900,'Housekeeping']
 ];
@@ -18,15 +18,21 @@ async function setup(db){
  await db.batch([
   db.prepare('CREATE TABLE IF NOT EXISTS shop_services (id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL, cents INTEGER NOT NULL, category TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_orders (id TEXT PRIMARY KEY, ref TEXT UNIQUE NOT NULL, guest TEXT NOT NULL, email TEXT NOT NULL, room TEXT NOT NULL, requested_date TEXT NOT NULL, booking TEXT NOT NULL, notes TEXT NOT NULL, items TEXT NOT NULL, subtotal INTEGER NOT NULL, total INTEGER NOT NULL, method TEXT NOT NULL, status TEXT NOT NULL, stripe_session TEXT, created TEXT NOT NULL, paid_at TEXT)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS shop_migrations (id TEXT PRIMARY KEY)'),
   db.prepare('CREATE TABLE IF NOT EXISTS shop_mail (id TEXT PRIMARY KEY, order_id TEXT NOT NULL, stage TEXT NOT NULL, recipient TEXT NOT NULL, sent_at TEXT)')
  ]);
  // Seed once only; removed items remain inactive rather than being restored.
- await db.batch(seeds.map(s=>db.prepare('INSERT OR IGNORE INTO shop_services (id,name,description,cents,category) VALUES (?,?,?,?,?)').bind(...s)));
+ await db.batch([
+  ...seeds.map(s=>db.prepare('INSERT OR IGNORE INTO shop_services (id,name,description,cents,category) VALUES (?,?,?,?,?)').bind(...s)),
+  db.prepare("UPDATE shop_services SET name='Fresh towel set',description='One fresh bath towel and one bath mat.' WHERE id='towel' AND name='Fresh towel' AND description='One freshly laundered bath towel.' AND NOT EXISTS (SELECT 1 FROM shop_migrations WHERE id='towel-set-v1')"),
+  db.prepare("INSERT OR IGNORE INTO shop_migrations (id) VALUES ('towel-set-v1')")
+ ]);
 }
 export function totalFor(subtotal,method){return method==='payid'?subtotal-Math.round(subtotal*.1):subtotal}
 export function validateOrder(body,services,today){
  const guest=clean(body.guest,120),email=clean(body.email,254),room=clean(body.room,20),date=clean(body.date,10);
- if(!guest||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||!['1','2','3'].includes(room))throw Error('Enter your name, email and room.');
+ if(!guest||!['1','2','3'].includes(room))throw Error('Enter your name and room.');
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Enter a valid email address or leave it blank.');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<today)throw Error('Choose a valid service date from today onwards.');
  if(!['stripe','payid'].includes(body.method)||!Array.isArray(body.items)||!body.items.length||body.items.length>25)throw Error('Choose a service and payment method.');
  const seen=new Set();
@@ -37,10 +43,10 @@ export function validateOrder(body,services,today){
  });
  const subtotal=items.reduce((t,i)=>t+i.cents*i.qty,0);
  if(subtotal<100||subtotal>1000000)throw Error('Order amount is outside the permitted range.');
- return {guest,email,room,date,booking:clean(body.booking,100),notes:clean(body.notes,500),items,subtotal,total:totalFor(subtotal,body.method),method:body.method};
+ return {guest,email,room,date,booking:'',notes:'',items,subtotal,total:totalFor(subtotal,body.method),method:body.method};
 }
 async function enqueue(db,o,stage){
- await db.batch([PAYID,o.email].map((recipient,i)=>db.prepare('INSERT OR IGNORE INTO shop_mail (id,order_id,stage,recipient) VALUES (?,?,?,?)').bind(o.id+'-'+stage+'-'+i,o.id,stage,recipient)));
+ await db.batch([PAYID,o.email].filter(Boolean).map((recipient,i)=>db.prepare('INSERT OR IGNORE INTO shop_mail (id,order_id,stage,recipient) VALUES (?,?,?,?)').bind(o.id+'-'+stage+'-'+i,o.id,stage,recipient)));
 }
 async function deliver(env,orderId){
  if(!env.RESEND_API_KEY)return;
@@ -53,9 +59,9 @@ async function deliver(env,orderId){
   if(!o)continue;
   const paid=m.stage==='paid',owner=m.id.endsWith('-0');
   const lines=JSON.parse(o.items).map(i=>i.qty+' × '+i.name+' — '+cash(i.qty*i.cents));
-  const text=[paid?'Payment confirmed. Your service has been requested. ProHouse will arrange availability.':'Order received. Payment is awaiting verification.', 'Order: '+o.ref,'Guest: '+o.guest,'Email: '+o.email,'Room: '+o.room,'Requested date: '+o.requested_date,'Booking reference: '+(o.booking||'Not supplied'),...lines,'Total: '+cash(o.total), 'Payment: '+(o.method==='payid'?'PayID (10% discount)':'Card'),'Notes: '+(o.notes||'None'),...(!paid?['PayID: '+PAYID,'Use '+o.ref+' as your transfer reference. The service is not confirmed until funds are received.']:[]),...(owner?['Manage orders: https://www.prohouse.com.au/operations/shop/']:[]),'ProHouse Australia'].join('\n');
+  const text=[paid?'Payment confirmed. Your service has been requested. ProHouse will arrange availability.':'Order received. Payment is awaiting verification.', 'Order: '+o.ref,'Guest: '+o.guest,...(o.email?['Email: '+o.email]:[]),'Room: '+o.room,'Requested date: '+o.requested_date,...lines,'Subtotal: '+cash(o.subtotal),...(o.method==='payid'?['PayID discount: -'+cash(o.subtotal-o.total)]:[]),'Total: '+cash(o.total),...(paid?['Amount paid: '+cash(o.total),'Balance due: AUD 0.00']:[]), 'Payment: '+(o.method==='payid'?'PayID (10% discount)':'Card'),...(!paid?['PayID: '+PAYID,'Use '+o.ref+' as your transfer reference. The service is not confirmed until funds are received.']:[]),...(owner?['Manage orders: https://www.prohouse.com.au/operations/shop/']:[]),'ProHouse Australia'].join('\n');
   try{
-   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'guest-shop-'+m.id},body:JSON.stringify({from:'ProHouse Australia <no-reply@prohouse.com.au>',to:[m.recipient],reply_to:PAYID,subject:(paid?'Payment confirmed':'PayID order pending')+' | '+o.ref,text}),signal:AbortSignal.timeout(8000)});
+   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'guest-shop-'+m.id},body:JSON.stringify({from:'ProHouse Australia <no-reply@prohouse.com.au>',to:[m.recipient],reply_to:PAYID,subject:(paid?(owner?'Payment confirmed':'Invoice – payment confirmed'):'PayID order pending')+' | '+o.ref,text}),signal:AbortSignal.timeout(8000)});
    if(r.ok)await db.prepare('UPDATE shop_mail SET sent_at=? WHERE id=?').bind(now(),m.id).run();
   }catch(e){console.warn('Shop email delivery deferred',e.name);}
  }
@@ -77,7 +83,7 @@ export async function verifyStripeSignature(raw,header,secret,at=Date.now()){
 async function paidOrder(db,o){
  await db.batch([
   db.prepare("UPDATE shop_orders SET status='paid',paid_at=? WHERE id=? AND status IN ('awaiting_payment','stripe_pending')").bind(now(),o.id),
-  ...[PAYID,o.email].map((recipient,i)=>db.prepare("INSERT OR IGNORE INTO shop_mail (id,order_id,stage,recipient) SELECT ?,id,'paid',? FROM shop_orders WHERE id=? AND status='paid'").bind(o.id+'-paid-'+i,recipient,o.id))
+  ...[PAYID,o.email].filter(Boolean).map((recipient,i)=>db.prepare("INSERT OR IGNORE INTO shop_mail (id,order_id,stage,recipient) SELECT ?,id,'paid',? FROM shop_orders WHERE id=? AND status='paid'").bind(o.id+'-paid-'+i,recipient,o.id))
  ]);
  const fresh=await db.prepare('SELECT * FROM shop_orders WHERE id=?').bind(o.id).first();
  return fresh;
@@ -110,7 +116,8 @@ export async function guestShop(req,env,ctx,authorise){
     ctx?.waitUntil?.(deliver(env,id));
     return json({ref,total:data.total,payid:PAYID,status});
    }
-   const p=new URLSearchParams({mode:'payment',success_url:url.origin+'/G015262/shop/?order='+id,cancel_url:url.origin+'/G015262/shop/?cancelled=1',customer_email:data.email,client_reference_id:id,'metadata[shop_order_id]':id,'payment_method_types[0]':'card'});
+   const p=new URLSearchParams({mode:'payment',success_url:url.origin+'/G015262/shop/?order='+id,cancel_url:url.origin+'/G015262/shop/?cancelled=1',client_reference_id:id,'metadata[shop_order_id]':id,'payment_method_types[0]':'card'});
+   if(data.email)p.set('customer_email',data.email);
    data.items.forEach((i,n)=>{const k='line_items['+n+']';p.set(k+'[quantity]',i.qty);p.set(k+'[price_data][currency]','aud');p.set(k+'[price_data][unit_amount]',i.cents);p.set(k+'[price_data][product_data][name]',i.name)});
    const r=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:'Bearer '+env.STRIPE_SECRET_KEY,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':'shop-'+id},body:p,signal:AbortSignal.timeout(15000)});
    if(!r.ok)return err('Card checkout is temporarily unavailable. No payment has been confirmed.',502);
