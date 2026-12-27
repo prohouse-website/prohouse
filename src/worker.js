@@ -1,3 +1,4 @@
+import { guestShop, retryShopMail } from './guest-shop.js';
 import { inspectAPI, cleanInspect } from './inspect-cloud.js';
 import { invoicePortal } from './invoice-portal.js';
 import { ensureInvoiceWebhook } from './invoice-hostex.js';
@@ -115,6 +116,11 @@ export default {
       return response;
     }
     if (path==='/api/guest-messages/webhook') return receptionistWebhook(request,env,ctx,checkGuestInbox);
+    if (path === '/G015262/shop' || path === '/operations/shop') return Response.redirect(new URL(path+'/' + url.search, url.origin), 308);
+    if (path.startsWith('/api/shop/')) return guestShop(request, env, ctx, async () => {
+      const me = new Request(new URL('/api/rental-v2/owner/me', url), {headers:request.headers});
+      return (await rentalV2(me, env)).ok;
+    });
     if (path.startsWith('/api/guest-messages/')) {
       return guestMessages(request, env, async () => {
         const me = new Request(new URL('/api/rental-v2/owner/me', url), {headers:request.headers});
@@ -129,6 +135,7 @@ export default {
     if (_event.cron === "*/5 * * * *") {
       ctx.waitUntil(cleanInspect(env).catch(e=>console.warn('Inspect retention cleanup failed',e?.name)));
       ctx.waitUntil(checkGuestInbox(env));
+      ctx.waitUntil(retryShopMail(env));
       ctx.waitUntil(ensureReceptionistWebhook(env,hostexApi).catch(()=>console.warn('Receptionist webhook unavailable')));
       ctx.waitUntil(ensureInvoiceWebhook(env).catch(()=>console.warn("Invoice Hostex webhook setup failed")));
       ctx.waitUntil(checkRentalIdentityReviews(env).catch(e=>console.warn('Rental identity review sweep failed',e?.message)));

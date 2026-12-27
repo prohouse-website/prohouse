@@ -1,0 +1,41 @@
+const $=id=>document.getElementById(id),form=$('checkout-form'),bag=new Map();
+let services=[],busy=false;
+const money=c=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(c/100);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+const button=(text,click,cls,aria)=>{const n=el('button',text,cls);n.type='button';n.onclick=click;if(aria)n.setAttribute('aria-label',aria);return n};
+async function api(path,body){const r=await fetch('/api/shop/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.error||'Unable to complete request.');return data}
+function draw(){const target=$('catalogue');target.replaceChildren();for(const s of services){const c=el('article',undefined,'service-card'),bottom=el('div',undefined,'service-bottom'),qty=bag.get(s.id)||0,controls=el('div',undefined,'quantity');
+ c.append(el('span',s.category,'category'),el('h3',s.name),el('p',s.description));const pricing=el('div',undefined,'unit-price');pricing.append(el('strong',money(s.cents),'price'),el('small','per '+(['towel','amenities'].includes(s.id)?'set':'service')));bottom.append(pricing);
+ if(qty){controls.append(button('−',()=>change(s.id,-1),'', 'Remove one '+s.name),el('strong',String(qty)),button('+',()=>change(s.id,1),'', 'Add one '+s.name));controls.lastChild.disabled=qty>=10}
+ else controls.append(button('Add +',()=>change(s.id,1),'add','Add '+s.name));
+ bottom.append(controls);c.append(bottom);target.append(c);
+ }if(!services.length)target.append(el('p','No services are available right now.'));
+ const cart=$('cart');cart.replaceChildren();let subtotal=0;
+ for(const s of services){const qty=bag.get(s.id)||0;if(!qty)continue;subtotal+=s.cents*qty;const row=el('div',undefined,'cart-item');row.append(el('span',qty+' × '+s.name),el('strong',money(s.cents*qty)));cart.append(row)}
+ if(!subtotal)cart.append(el('p','Your bag is empty.','muted'));
+ const payid=form.elements.method.value==='payid',discount=payid?Math.round(subtotal*.1):0;
+ $('subtotal').textContent=money(subtotal);$('discount-row').hidden=!discount;$('discount').textContent='−'+money(discount);$('total').textContent=money(subtotal-discount);
+ $('purchase').textContent=payid?'Place PayID order':'Continue to secure payment';
+ $('purchase').disabled=!subtotal||busy||!form.elements.method.value;
+}
+function change(id,delta){if(busy)return;bag.set(id,Math.max(0,Math.min(10,(bag.get(id)||0)+delta)));draw()}
+form.onchange=draw;
+form.elements.date.min=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const params=new URLSearchParams(location.search);
+function showResult(title,lines){const box=$('result');box.replaceChildren(el('h3',title),...lines.map(l=>el('p',l)));box.hidden=false;form.hidden=true;$('cart').hidden=true;}
+form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('notice').textContent='';draw();try{
+ const data=Object.fromEntries(new FormData(form));data.items=[...bag].filter(([,qty])=>qty>0).map(([id,qty])=>({id,qty}));const result=await api('checkout',data);
+ if(result.url){location.assign(result.url);return}
+ showResult('Order received', ['Order '+result.ref,'Transfer '+money(result.total)+' to PayID '+result.payid+'.','Use '+result.ref+' as your payment reference.',data.email?'Your order is awaiting payment. We’ll email your invoice after the funds have been verified.':'Your order is awaiting payment. Please keep your order reference.']);
+ $('result').append(button('Copy PayID',()=>navigator.clipboard.writeText(result.payid),'secondary'),button('Copy reference',()=>navigator.clipboard.writeText(result.ref),'secondary'));
+ }catch(e){$('notice').textContent=e.message}finally{busy=false;draw()}
+};
+async function load(){try{
+ const data=await api('catalogue');services=data.services;
+ const stripe=form.querySelector('[value=stripe]'),payid=form.querySelector('[value=payid]');stripe.disabled=!data.stripe;payid.disabled=!data.payid;stripe.checked=data.stripe;payid.checked=!data.stripe&&data.payid;
+ if(!data.stripe)stripe.closest('label').querySelector('small').textContent='Currently unavailable';
+ draw();
+ if(params.has('order')){const check=async()=>{try{const o=await api('status?order='+encodeURIComponent(params.get('order')));showResult(o.status==='paid'?'Payment confirmed':'Checking payment',['Order '+o.ref,'Total '+money(o.total),o.status==='paid'?'Your service request has been received. If you supplied an email address, check your inbox for your invoice.':'Waiting for Stripe to confirm your payment.']);if(o.status!=='paid')setTimeout(check,4000)}catch(e){$('notice').textContent=e.message}};await check()}
+ if(params.has('cancelled'))$('notice').textContent='Card checkout was cancelled. You can place a new order.';
+ }catch(e){$('catalogue').textContent='We could not load services. Please refresh or contact ProHouse.';$('notice').textContent=e.message}}
+load();
