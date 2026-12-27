@@ -1,3 +1,4 @@
+import {requestDateError} from '../public/assets/guest-shop-dates.js';
 // Stay extras: isolated tables in the existing D1 binding, owner auth shared with rental.
 const PAYID='hi@prohouse.com.au';
 const REFUND_POLICY_VERSION='2026-12-27-v2';
@@ -35,7 +36,7 @@ export function validateOrder(body,services,today){
  const guest=clean(body.guest,120),email='',room=clean(body.room,20),date=clean(body.date,10);
  if(!guest||!['1','2','3'].includes(room))throw Error('Enter your name and room.');
  if(body.refundPolicyAccepted!==REFUND_POLICY_VERSION)throw Error('Please read and agree to the refund policy before payment.');
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<=today)throw Error('Choose a valid requested date from tomorrow onwards.');
+ const dateError=requestDateError(date,today);if(dateError)throw Error(dateError);
  if(!['stripe','payid'].includes(body.method)||!Array.isArray(body.items)||!body.items.length||body.items.length>25)throw Error('Choose a service and payment method.');
  const seen=new Set();
  const items=body.items.map(i=>{
