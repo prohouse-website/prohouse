@@ -1,5 +1,6 @@
 // Private invoice lookup. Hostex credentials and all raw reservation data stay server-side.
 import {hostexApi} from './guest-messages.js';
+import {shouldWakeYield, sendYieldWakeup} from './yield-wakeup.js';
 const ROOT='https://www.prohouse.com.au/operations/invoice/';
 const EVENTS=['reservation_created','reservation_updated','reservation_cancelled','transaction_created','transaction_updated','transaction_deleted'];
 const money=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1000000?Math.round(v*100)/100:null;
@@ -126,7 +127,7 @@ export async function ensureInvoiceWebhook(env,api=hostexApi){
   await db.prepare('UPDATE invoice_hostex_state SET webhook_id=?,secret_hash=?,health=? WHERE id=1').bind(result.id,await digest(result.secret_token),'connected').run();
  }catch{await db.prepare('UPDATE invoice_hostex_state SET health=? WHERE id=1').bind('setup unsuccessful; API lookup still available').run();}
 }
-export async function invoiceWebhook(request,env){
+export async function invoiceWebhook(request,env,ctx){
  if(request.method!=='POST')return json({error:'Method not allowed'},405);
  if(request.url!==ROOT+'hostex/webhook'||env.INVOICE_HOSTEX_WEBHOOK_ENABLED!=='true'||!env.LONGSTAY_DB)return json({error:'Forbidden'},403);
  const token=request.headers.get('Hostex-Webhook-Secret-Token');
@@ -139,6 +140,11 @@ export async function invoiceWebhook(request,env){
  if(EVENTS.includes(payload?.event)&&typeof payload.event_id==='string'&&/^[0-9A-HJKMNP-TV-Z]{26}$/i.test(payload.event_id)){
   // Only an opaque change revision is retained, never the guest payload.
   await env.LONGSTAY_DB.prepare('UPDATE invoice_hostex_state SET last_event_id=?,last_event_at=? WHERE id=1 AND (last_event_id IS NULL OR last_event_id<>?)').bind(payload.event_id,Date.now(),payload.event_id).run();
+  if (shouldWakeYield(payload,env)) {
+   // The existing callback authenticated Hostex above. Never pass booking data to email or logs.
+   const job=sendYieldWakeup(payload,env).catch(() => console.warn('ProHouse yield wake-up delivery failed'));
+   if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
+  }
  }
  return json({ok:true});
 }
