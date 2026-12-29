@@ -33,7 +33,7 @@ export default {
     }
     const path = url.pathname;
     if (path.startsWith('/api/inspect/')) return inspectAPI(request,env);
-    if (path === '/operations/invoice' || path.startsWith('/operations/invoice/')) return invoicePortal(request,env);
+    if (path === '/operations/invoice' || path.startsWith('/operations/invoice/')) return invoicePortal(request,env,ctx);
     // Serve the current Rental Portal from the same commit as its API.
     // Avoid stale static assets overriding admin sign-in and edit controls.
     if(path==='/operations/rental')return Response.redirect(url.origin+'/operations/rental/',308);
