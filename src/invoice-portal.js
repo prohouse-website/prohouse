@@ -25,11 +25,11 @@ async function validSession(request,key){
  const time=Number(expires),now=Math.floor(Date.now()/1000);
  return time>now&&time<=now+maxAge&&await verify(key,'session:'+expires+'.'+nonce,signature);
 }
-export async function invoicePortal(request,env) {
+export async function invoicePortal(request,env,ctx) {
  const url=new URL(request.url),path=url.pathname;
  if(url.protocol!=='https:')return respond('HTTPS is required.',400);
  if(path===base.slice(0,-1)||path===base+'index.html')return redirect(base);
- if(path===base+'hostex/webhook')return invoiceWebhook(request,env);
+ if(path===base+'hostex/webhook')return invoiceWebhook(request,env,ctx);
  const inspectionStatus=path===base+'inspect/status';
  const inspectionSend=path===base+'inspect/send';
  const isHostex=[base+'hostex/bookings',base+'hostex/booking',base+'hostex/status'].includes(path);
