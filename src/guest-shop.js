@@ -14,7 +14,7 @@ const cash=n=>'AUD '+(n/100).toFixed(2);
 const now=()=>new Date().toISOString();
 const enabledStripe=(e,origin)=>!!(e.STRIPE_SECRET_KEY&&e.SHOP_STRIPE_WEBHOOK_SECRET&&(origin==='https://www.prohouse.com.au'||e.STRIPE_SECRET_KEY.startsWith('sk_test_')));
 const refAlphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export function orderReference(guest,random=crypto.getRandomValues(new Uint8Array(4))){
+export function orderReference(guest,random=crypto.getRandomValues(new Uint8Array(2))){
  const first=String(guest).trim().split(/\s+/)[0]||'';
  const prefix=first.normalize('NFKD').replace(/\p{M}/gu,'').replace(/[Đđ]/g,'D').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||'GUEST';
  return prefix+Array.from(random,b=>refAlphabet[b&31]).join('');
@@ -120,8 +120,8 @@ export async function guestShop(req,env,ctx,authorise){
    if(data.method==='stripe'&&!enabledStripe(env,url.origin))return err('Card payments are not available yet.',503);
    const id=crypto.randomUUID();let ref='',inserted=false;
    const status=data.method==='payid'?'awaiting_payment':'stripe_pending';
-   for(let attempt=0;attempt<6&&!inserted;attempt++){
-    ref=orderReference(data.guest);
+   for(let attempt=0;attempt<20&&!inserted;attempt++){
+    ref=orderReference(data.guest,crypto.getRandomValues(new Uint8Array(attempt<16?2:3)));
     const result=await db.batch([db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(ref) DO NOTHING').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now()),db.prepare('INSERT INTO shop_order_policy (order_id,version,accepted_at) SELECT id,?,? FROM shop_orders WHERE id=?').bind(b.refundPolicyAccepted,now(),id)]);
     inserted=!!result[0].meta.changes;
    }
