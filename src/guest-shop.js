@@ -1,6 +1,6 @@
 // Stay extras: isolated tables in the existing D1 binding, owner auth shared with rental.
 const PAYID='hi@prohouse.com.au';
-import {validPolicy,receiptText,receiptPdf} from './guest-shop-receipt.js';
+import {REFUND_POLICY_VERSION,receiptText,receiptPdf} from './guest-shop-receipt.js';
 const seeds=[
  ['amenities','Bathroom amenity set','Mini shampoo, body wash and toilet roll.',500,'Amenities'],
  ['towel','Fresh towel set','One fresh bath towel and one bath mat.',1000,'Amenities'],
@@ -35,7 +35,7 @@ export function totalFor(items,method){return items.reduce((sum,i)=>sum+(i.cents
 export function validateOrder(body,services){
  const guest=clean(body.guest,120),email='',room=clean(body.room,20),date='';
  if(!guest||!['1','2','3'].includes(room))throw Error('Enter your name and room.');
- if(!validPolicy(body.refundPolicyAccepted))throw Error('Please read and agree to the refund policy before payment.');
+ if(body.refundPolicyAccepted!==REFUND_POLICY_VERSION)throw Error('Please refresh the page and agree to the current refund policy before payment.');
  if(!['stripe','payid'].includes(body.method)||!Array.isArray(body.items)||!body.items.length||body.items.length>25)throw Error('Choose a service and payment method.');
  const seen=new Set();
  const items=body.items.map(i=>{
