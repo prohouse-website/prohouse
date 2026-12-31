@@ -1,9 +1,14 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
-export const REFUND_POLICY_VERSION='2026-12-31-v3';
+export const REFUND_POLICY_VERSION='2026-12-31-v4';
 const oldVersion='2026-12-27-v2';
 const policies={
  [REFUND_POLICY_VERSION]:[
+  'Change of mind: Request a refund before the service is provided. A 5% admin fee applies.',
+  'If ProHouse cannot provide the service, you receive a full refund for the undelivered service with no admin fee.',
+  'Your rights under Australian Consumer Law are unchanged.'
+ ],
+ ['2026-12-31-v3']:[
   'Change of mind: Request a refund before the service is provided. A minimum 10% admin fee applies where reasonable and lawful. Any higher fee must be agreed with you first.',
   'If ProHouse cannot provide the service, you receive a full refund for the undelivered service with no admin fee.',
   'Your rights under Australian Consumer Law are unchanged.'
