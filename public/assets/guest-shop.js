@@ -10,10 +10,10 @@ function draw(){const target=$('catalogue');target.replaceChildren();for(const s
  else controls.append(button('Add +',()=>change(s.id,1),'add','Add '+s.name));
  bottom.append(controls);c.append(bottom);target.append(c);
  }if(!services.length)target.append(el('p','No services are available right now.'));
- const cart=$('cart');cart.replaceChildren();let subtotal=0;
- for(const s of services){const qty=bag.get(s.id)||0;if(!qty)continue;subtotal+=s.cents*qty;const row=el('div',undefined,'cart-item');row.append(el('span',qty+' × '+s.name),el('strong',money(s.cents*qty)));cart.append(row)}
+ const cart=$('cart');cart.replaceChildren();let subtotal=0,payidDiscount=0;
+ for(const s of services){const qty=bag.get(s.id)||0;if(!qty)continue;subtotal+=s.cents*qty;payidDiscount+=Math.min(300,Math.max(0,s.cents-1))*qty;const row=el('div',undefined,'cart-item');row.append(el('span',qty+' × '+s.name),el('strong',money(s.cents*qty)));cart.append(row)}
  if(!subtotal)cart.append(el('p','Your bag is empty.','muted'));
- const payid=form.elements.method.value==='payid',discount=payid?Math.round(subtotal*.1):0;
+ const payid=form.elements.method.value==='payid',discount=payid?payidDiscount:0;
  $('subtotal').textContent=money(subtotal);$('discount-row').hidden=!discount;$('discount').textContent='−'+money(discount);$('total').textContent=money(subtotal-discount);
  $('purchase').textContent=payid?'Get PayID payment details':'Continue to secure payment';
  $('purchase').disabled=!subtotal||busy||!form.elements.method.value||!form.elements.refundPolicyAccepted.checked;
