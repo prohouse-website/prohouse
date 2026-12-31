@@ -1,6 +1,6 @@
 // Stay extras: isolated tables in the existing D1 binding, owner auth shared with rental.
 const PAYID='hi@prohouse.com.au';
-const REFUND_POLICY_VERSION='2026-12-27-v2';
+import {validPolicy,receiptText,receiptPdf} from './guest-shop-receipt.js';
 const seeds=[
  ['amenities','Bathroom amenity set','Mini shampoo, body wash and toilet roll.',500,'Amenities'],
  ['towel','Fresh towel set','One fresh bath towel and one bath mat.',1000,'Amenities'],
@@ -35,7 +35,7 @@ export function totalFor(items,method){return items.reduce((sum,i)=>sum+(i.cents
 export function validateOrder(body,services){
  const guest=clean(body.guest,120),email='',room=clean(body.room,20),date='';
  if(!guest||!['1','2','3'].includes(room))throw Error('Enter your name and room.');
- if(body.refundPolicyAccepted!==REFUND_POLICY_VERSION)throw Error('Please read and agree to the refund policy before payment.');
+ if(!validPolicy(body.refundPolicyAccepted))throw Error('Please read and agree to the refund policy before payment.');
  if(!['stripe','payid'].includes(body.method)||!Array.isArray(body.items)||!body.items.length||body.items.length>25)throw Error('Choose a service and payment method.');
  const seen=new Set();
  const items=body.items.map(i=>{
@@ -61,9 +61,12 @@ async function deliver(env,orderId){
   if(!o)continue;
   const paid=m.stage==='paid',owner=m.id.endsWith('-0');
   const lines=JSON.parse(o.items).map(i=>i.qty+' × '+i.name+' — '+cash(i.qty*i.cents));
-  const text=[paid?'Payment confirmed. Your service request has been received. Service timing is subject to availability.':'Order received. Payment is awaiting verification. Service timing is subject to availability.', 'Order: '+o.ref,'Guest: '+o.guest,...(o.email?['Email: '+o.email]:[]),'Room: '+o.room,...(o.requested_date?['Requested date: '+o.requested_date]:[]),...lines,'Subtotal: '+cash(o.subtotal),...(o.method==='payid'?['PayID discount: -'+cash(o.subtotal-o.total)]:[]),'Total: '+cash(o.total),...(paid?['Amount paid: '+cash(o.total),'Balance due: AUD 0.00']:[]), 'Payment: '+(o.method==='payid'?'PayID':'Card'),...(!paid?['PayID: '+PAYID,'Use '+o.ref+' as your transfer reference. The service is not confirmed until the PayID payment has been received and cleared in our bank account.']:[]),...(owner?['Manage orders: https://www.prohouse.com.au/operations/shop/']:[]),'ProHouse Australia'].join('\n');
+  const receipt=m.stage==='receipt';
+  if(receipt&&o.status!=='paid')continue;
+  if(receipt){o.policy_version=(await db.prepare('SELECT version FROM shop_order_policy WHERE order_id=?').bind(o.id).first())?.version;}
+  const text=receipt?receiptText(o):[paid?'Payment confirmed. Your service request has been received. Service timing is subject to availability.':'Order received. Payment is awaiting verification. Service timing is subject to availability.', 'Order: '+o.ref,'Guest: '+o.guest,...(o.email?['Email: '+o.email]:[]),'Room: '+o.room,...(o.requested_date?['Requested date: '+o.requested_date]:[]),...lines,'Subtotal: '+cash(o.subtotal),...(o.method==='payid'?['PayID discount: -'+cash(o.subtotal-o.total)]:[]),'Total: '+cash(o.total),...(paid?['Amount paid: '+cash(o.total),'Balance due: AUD 0.00']:[]), 'Payment: '+(o.method==='payid'?'PayID':'Card'),...(!paid?['PayID: '+PAYID,'Use '+o.ref+' as your transfer reference. The service is not confirmed until the PayID payment has been received and cleared in our bank account.']:[]),...(owner?['Manage orders: https://www.prohouse.com.au/operations/shop/']:[]),'ProHouse Australia'].join('\n');
   try{
-   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'guest-shop-'+m.id},body:JSON.stringify({from:'ProHouse Australia <no-reply@prohouse.com.au>',to:[m.recipient],reply_to:PAYID,subject:(paid?(owner?'Payment confirmed':'Invoice – payment confirmed'):'PayID order pending')+' | '+o.ref,text}),signal:AbortSignal.timeout(8000)});
+   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'guest-shop-'+m.id},body:JSON.stringify({from:'ProHouse Australia <no-reply@prohouse.com.au>',to:[m.recipient],reply_to:PAYID,subject:(receipt?'Payment receipt':paid?(owner?'Payment confirmed':'Invoice – payment confirmed'):'PayID order pending')+' | '+o.ref,text}),signal:AbortSignal.timeout(8000)});
    if(r.ok)await db.prepare('UPDATE shop_mail SET sent_at=? WHERE id=?').bind(now(),m.id).run();
   }catch(e){console.warn('Shop email delivery deferred',e.name);}
  }
@@ -111,11 +114,11 @@ export async function guestShop(req,env,ctx,authorise){
    if(data.method==='stripe'&&!enabledStripe(env,url.origin))return err('Card payments are not available yet.',503);
    const id=crypto.randomUUID(),ref='PH-'+id.slice(0,8).toUpperCase();
    const status=data.method==='payid'?'awaiting_payment':'stripe_pending';
-   await db.batch([db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now()),db.prepare('INSERT INTO shop_order_policy (order_id,version,accepted_at) SELECT id,?,? FROM shop_orders WHERE id=?').bind(REFUND_POLICY_VERSION,now(),id)]);
+   await db.batch([db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now()),db.prepare('INSERT INTO shop_order_policy (order_id,version,accepted_at) SELECT id,?,? FROM shop_orders WHERE id=?').bind(b.refundPolicyAccepted,now(),id)]);
    if(data.method==='payid'){
     const o={...data,id,ref};await enqueue(db,o,'pending');
     ctx?.waitUntil?.(deliver(env,id));
-    return json({ref,total:data.total,payid:PAYID,status});
+    return json({id,ref,total:data.total,payid:PAYID,status});
    }
    const p=new URLSearchParams({mode:'payment',success_url:url.origin+'/G015262/shop/?order='+id,cancel_url:url.origin+'/G015262/shop/?cancelled=1',client_reference_id:id,'metadata[shop_order_id]':id,'payment_method_types[0]':'card'});
    data.items.forEach((i,n)=>{const k='line_items['+n+']';p.set(k+'[quantity]',i.qty);p.set(k+'[price_data][currency]','aud');p.set(k+'[price_data][unit_amount]',i.cents);p.set(k+'[price_data][product_data][name]',i.name)});
@@ -137,8 +140,30 @@ export async function guestShop(req,env,ctx,authorise){
   }
   if(path==='status'&&method==='GET'){
    const id=url.searchParams.get('order');if(!/^[0-9a-f-]{36}$/.test(id||''))return err('Invalid order.',400);
-   const o=await db.prepare('SELECT ref,status,total FROM shop_orders WHERE id=?').bind(id).first();
+   const o=await db.prepare('SELECT ref,status,total,method FROM shop_orders WHERE id=?').bind(id).first();
    return o?json(o):err('Order not found.',404);
+  }
+  if((path==='receipt/pdf'&&method==='GET')||(path==='receipt/email'&&method==='POST')){
+   const body=method==='POST'?await requestBody(req):null,id=body?.order||url.searchParams.get('order');
+   if(typeof id!=='string'||!/^[0-9a-f-]{36}$/.test(id))return err('Invalid order.',400);
+   const o=await db.prepare('SELECT o.*,p.version AS policy_version FROM shop_orders o LEFT JOIN shop_order_policy p ON p.order_id=o.id WHERE o.id=?').bind(id).first();
+   if(!o)return err('Order not found.',404);
+   if(o.status!=='paid'||!o.paid_at)return err('A receipt is available after payment is confirmed.',409);
+   if(path==='receipt/pdf'){
+    const bytes=await receiptPdf(o);
+    return new Response(bytes,{headers:{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="ProHouse-Receipt-'+o.ref+'.pdf"','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
+   }
+   if(!env.RESEND_API_KEY)return err('Receipt email is temporarily unavailable. You can download the PDF instead.',503);
+   if(env.LONGSTAY_FORM_LIMIT&&!(await env.LONGSTAY_FORM_LIMIT.limit({key:'shop-receipt:'+(req.headers.get('CF-Connecting-IP')||'unknown')})).success)return err('Too many attempts. Try again shortly.',429);
+   const email=typeof body.email==='string'?body.email.trim():'';
+   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||/[\x00-\x1f\x7f]/.test(email))return err('Enter a valid email address.');
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email.toLowerCase()))),n=>n.toString(16).padStart(2,'0')).join('');
+   const mailId=id+'-receipt-'+digest;
+   await db.prepare("INSERT OR IGNORE INTO shop_mail (id,order_id,stage,recipient) SELECT ?,?,'receipt',? WHERE (SELECT COUNT(*) FROM shop_mail WHERE order_id=? AND stage='receipt')<3").bind(mailId,id,email,id).run();
+   let mail=await db.prepare('SELECT sent_at FROM shop_mail WHERE id=?').bind(mailId).first();
+   if(!mail)return err('Receipt email limit reached. Download the PDF instead.',429);
+   if(!mail.sent_at){await deliver(env,id);mail=await db.prepare('SELECT sent_at FROM shop_mail WHERE id=?').bind(mailId).first();}
+   return json({sent:!!mail?.sent_at,queued:!mail?.sent_at});
   }
   if(path==='admin/catalogue'&&method==='GET')return json({services:(await db.prepare('SELECT * FROM shop_services ORDER BY active DESC,category,name').all()).results});
   if(path==='admin/services'&&method==='POST'){
