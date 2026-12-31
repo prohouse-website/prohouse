@@ -31,7 +31,7 @@ async function setup(db){
   db.prepare("INSERT OR IGNORE INTO shop_migrations (id) VALUES ('towel-set-v1')")
  ]);
 }
-export function totalFor(subtotal,method){return method==='payid'?subtotal-Math.round(subtotal*.1):subtotal}
+export function totalFor(items,method){return items.reduce((sum,i)=>sum+(i.cents-(method==='payid'?Math.min(300,Math.max(0,i.cents-1)):0))*i.qty,0)}
 export function validateOrder(body,services){
  const guest=clean(body.guest,120),email='',room=clean(body.room,20),date='';
  if(!guest||!['1','2','3'].includes(room))throw Error('Enter your name and room.');
@@ -45,7 +45,7 @@ export function validateOrder(body,services){
  });
  const subtotal=items.reduce((t,i)=>t+i.cents*i.qty,0);
  if(subtotal<100||subtotal>1000000)throw Error('Order amount is outside the permitted range.');
- return {guest,email,room,date,booking:'',notes:'',items,subtotal,total:totalFor(subtotal,body.method),method:body.method};
+ return {guest,email,room,date,booking:'',notes:'',items,subtotal,total:totalFor(items,body.method),method:body.method};
 }
 async function enqueue(db,o,stage){
  await db.batch([PAYID,o.email].filter(Boolean).map((recipient,i)=>db.prepare('INSERT OR IGNORE INTO shop_mail (id,order_id,stage,recipient) VALUES (?,?,?,?)').bind(o.id+'-'+stage+'-'+i,o.id,stage,recipient)));
@@ -61,7 +61,7 @@ async function deliver(env,orderId){
   if(!o)continue;
   const paid=m.stage==='paid',owner=m.id.endsWith('-0');
   const lines=JSON.parse(o.items).map(i=>i.qty+' × '+i.name+' — '+cash(i.qty*i.cents));
-  const text=[paid?'Payment confirmed. Your service request has been received. Service timing is subject to availability.':'Order received. Payment is awaiting verification. Service timing is subject to availability.', 'Order: '+o.ref,'Guest: '+o.guest,...(o.email?['Email: '+o.email]:[]),'Room: '+o.room,...(o.requested_date?['Requested date: '+o.requested_date]:[]),...lines,'Subtotal: '+cash(o.subtotal),...(o.method==='payid'?['PayID discount: -'+cash(o.subtotal-o.total)]:[]),'Total: '+cash(o.total),...(paid?['Amount paid: '+cash(o.total),'Balance due: AUD 0.00']:[]), 'Payment: '+(o.method==='payid'?'PayID (10% discount)':'Card'),...(!paid?['PayID: '+PAYID,'Use '+o.ref+' as your transfer reference. The service is not confirmed until the PayID payment has been received and cleared in our bank account.']:[]),...(owner?['Manage orders: https://www.prohouse.com.au/operations/shop/']:[]),'ProHouse Australia'].join('\n');
+  const text=[paid?'Payment confirmed. Your service request has been received. Service timing is subject to availability.':'Order received. Payment is awaiting verification. Service timing is subject to availability.', 'Order: '+o.ref,'Guest: '+o.guest,...(o.email?['Email: '+o.email]:[]),'Room: '+o.room,...(o.requested_date?['Requested date: '+o.requested_date]:[]),...lines,'Subtotal: '+cash(o.subtotal),...(o.method==='payid'?['PayID discount: -'+cash(o.subtotal-o.total)]:[]),'Total: '+cash(o.total),...(paid?['Amount paid: '+cash(o.total),'Balance due: AUD 0.00']:[]), 'Payment: '+(o.method==='payid'?'PayID':'Card'),...(!paid?['PayID: '+PAYID,'Use '+o.ref+' as your transfer reference. The service is not confirmed until the PayID payment has been received and cleared in our bank account.']:[]),...(owner?['Manage orders: https://www.prohouse.com.au/operations/shop/']:[]),'ProHouse Australia'].join('\n');
   try{
    const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'guest-shop-'+m.id},body:JSON.stringify({from:'ProHouse Australia <no-reply@prohouse.com.au>',to:[m.recipient],reply_to:PAYID,subject:(paid?(owner?'Payment confirmed':'Invoice – payment confirmed'):'PayID order pending')+' | '+o.ref,text}),signal:AbortSignal.timeout(8000)});
    if(r.ok)await db.prepare('UPDATE shop_mail SET sent_at=? WHERE id=?').bind(now(),m.id).run();
