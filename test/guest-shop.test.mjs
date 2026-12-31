@@ -36,7 +36,7 @@ test('catalogue, admin access, PayID order, confirmation and repeat verification
  assert.equal((await call('admin/orders',null,async()=>false)).status,403);
  const c=await (await call('catalogue')).json();assert.equal(c.services.length,4);assert.equal(c.stripe,false);assert.equal(c.services.find(s=>s.id==='towel').description,'One fresh bath towel and one bath mat.');
  assert.equal((await call('checkout',{...order,refundPolicyAccepted:undefined})).status,400);
- const result=await (await call('checkout',order)).json();assert.equal(result.status,'awaiting_payment');assert.equal(result.total,1400);assert.match(result.ref,/^TEST[A-HJ-NP-Z2-9]{4}$/);
+ const result=await (await call('checkout',order)).json();assert.equal(result.status,'awaiting_payment');assert.equal(result.total,1400);assert.match(result.ref,/^TEST[A-HJ-NP-Z2-9]{2}$/);
  await Promise.all(jobs.splice(0));assert.equal(calls.length,1);
  const {orders}=await (await call('admin/orders')).json();assert.equal(orders[0].email,'');
  assert.equal((await env.LONGSTAY_DB.prepare('SELECT version FROM shop_order_policy WHERE order_id=?').bind(orders[0].id).first()).version,'2026-12-31-v4');
@@ -106,10 +106,10 @@ test('paid receipts include accepted refund policy; pending orders cannot email 
 });
 
 test('short order references use first name and retry on collision',async()=>{
- assert.equal(orderReference('Brian Nguyen',new Uint8Array([0,1,2,3])),'BRIANABCD');
- assert.equal(orderReference('Đặng Văn',new Uint8Array([0,1,2,3])),'DANGABCD');
- assert.equal(orderReference('Christopher',new Uint8Array([0,1,2,3])),'CHRISABCD');
- assert.equal(orderReference('李 明',new Uint8Array([0,1,2,3])),'GUESTABCD');
+ assert.equal(orderReference('Brian Nguyen',new Uint8Array([0,1])),'BRIANAB');
+ assert.equal(orderReference('Đặng Văn',new Uint8Array([0,1])),'DANGAB');
+ assert.equal(orderReference('Christopher',new Uint8Array([0,1])),'CHRISAB');
+ assert.equal(orderReference('李 明',new Uint8Array([0,1])),'GUESTAB');
  const db=d1(),prepare=db.prepare;let attempts=0;
  db.prepare=sql=>{
   const stmt=prepare(sql);
@@ -117,5 +117,5 @@ test('short order references use first name and retry on collision',async()=>{
   return {...stmt,bind:(...args)=>{const bound=stmt.bind(...args);return {...bound,run:async()=>{attempts++;if(attempts===1)return {meta:{changes:0}};return bound.run()}}}};
  };
  const env={LONGSTAY_DB:db,RESEND_API_KEY:'test'},jobs=[],old=globalThis.fetch;globalThis.fetch=async()=>Response.json({id:'mock'});
- try{const r=await guestShop(req('checkout',order),env,{waitUntil:p=>jobs.push(p)},async()=>true);assert.equal(r.status,200);const o=await r.json();assert.match(o.ref,/^TEST[A-HJ-NP-Z2-9]{4}$/);assert.equal(attempts,2);await Promise.all(jobs);assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM shop_orders').first()).count,1);assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM shop_order_policy').first()).count,1)}finally{globalThis.fetch=old}
+ try{const r=await guestShop(req('checkout',order),env,{waitUntil:p=>jobs.push(p)},async()=>true);assert.equal(r.status,200);const o=await r.json();assert.match(o.ref,/^TEST[A-HJ-NP-Z2-9]{2}$/);assert.equal(attempts,2);await Promise.all(jobs);assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM shop_orders').first()).count,1);assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM shop_order_policy').first()).count,1)}finally{globalThis.fetch=old}
 });
