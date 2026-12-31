@@ -11,9 +11,11 @@ function d1(){
 function req(path,body,headers={}){return new Request(origin+'/api/shop/'+path,{method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:body?JSON.stringify(body):undefined})}
 const order={guest:'Test Guest',email:'guest@example.com',refundPolicyAccepted:'2026-12-27-v2',room:'2',method:'payid',items:[{id:'towel',qty:2}]};
 test('PayID rounding, input validation and trusted catalogue pricing',()=>{
- assert.equal(totalFor(1999,'payid'),1799);assert.equal(totalFor(1999,'stripe'),1999);
+ assert.equal(totalFor([{cents:1999,qty:1}],'payid'),1699);assert.equal(totalFor([{cents:1999,qty:1}],'stripe'),1999);
+ assert.equal(totalFor([{cents:500,qty:2},{cents:1000,qty:1}],'payid'),1100);
+ assert.equal(totalFor([{cents:100,qty:1},{cents:300,qty:1}],'payid'),2);
  const catalogue=[{id:'towel',name:'Towel',cents:1000,active:1}];
- const x=validateOrder({...order,items:[{id:'towel',qty:2,cents:1}]},catalogue,'2026-01-01');assert.equal(x.total,1800);
+ const x=validateOrder({...order,items:[{id:'towel',qty:2,cents:1}]},catalogue,'2026-01-01');assert.equal(x.total,1400);
  assert.equal(validateOrder({...order,email:'',booking:'ignored',notes:'ignored'},catalogue,'2026-01-01').email,'');
  assert.equal(validateOrder({...order,email:'bad address'},catalogue,'2026-01-01').email,'');
  assert.equal(validateOrder(order,catalogue).date,'');
@@ -32,7 +34,7 @@ test('catalogue, admin access, PayID order, confirmation and repeat verification
  assert.equal((await call('admin/orders',null,async()=>false)).status,403);
  const c=await (await call('catalogue')).json();assert.equal(c.services.length,4);assert.equal(c.stripe,false);assert.equal(c.services.find(s=>s.id==='towel').description,'One fresh bath towel and one bath mat.');
  assert.equal((await call('checkout',{...order,refundPolicyAccepted:undefined})).status,400);
- const result=await (await call('checkout',order)).json();assert.equal(result.status,'awaiting_payment');assert.equal(result.total,1800);
+ const result=await (await call('checkout',order)).json();assert.equal(result.status,'awaiting_payment');assert.equal(result.total,1400);
  await Promise.all(jobs.splice(0));assert.equal(calls.length,1);
  const {orders}=await (await call('admin/orders')).json();assert.equal(orders[0].email,'');
  assert.equal((await env.LONGSTAY_DB.prepare('SELECT version FROM shop_order_policy WHERE order_id=?').bind(orders[0].id).first()).version,'2026-12-27-v2');
@@ -46,7 +48,7 @@ test('catalogue, admin access, PayID order, confirmation and repeat verification
  assert.equal((await (await call('catalogue')).json()).services.length,4);
  await retryShopMail(env);assert.equal(calls.length,2);
  const anonymousEmail=await (await call('checkout',{...order,email:'',items:[{id:'amenities',qty:1}],booking:'ignore',notes:'ignore'})).json();
- assert.equal(anonymousEmail.total,450);
+ assert.equal(anonymousEmail.total,200);
  await Promise.all(jobs.splice(0));assert.equal(calls.length,3);assert.deepEqual(calls.at(-1).to,['hi@prohouse.com.au']);
  const noEmail=(await (await call('admin/orders')).json()).orders.find(o=>o.ref===anonymousEmail.ref);
  assert.equal(noEmail.email,'');assert.equal(noEmail.booking,'');assert.equal(noEmail.notes,'');
