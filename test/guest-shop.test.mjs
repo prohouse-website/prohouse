@@ -1,5 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {PDFDocument} from 'pdf-lib';
+import {receiptPdf,receiptText,REFUND_POLICY_VERSION} from '../src/guest-shop-receipt.js';
 import {DatabaseSync} from 'node:sqlite';
 import {guestShop,validateOrder,totalFor,verifyStripeSignature,retryShopMail} from '../src/guest-shop.js';
 const origin='https://www.prohouse.com.au';
@@ -9,7 +11,7 @@ function d1(){
  return {prepare:wrap,batch:async a=>Promise.all(a.map(x=>x.run()))};
 }
 function req(path,body,headers={}){return new Request(origin+'/api/shop/'+path,{method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:body?JSON.stringify(body):undefined})}
-const order={guest:'Test Guest',email:'guest@example.com',refundPolicyAccepted:'2026-12-27-v2',room:'2',method:'payid',items:[{id:'towel',qty:2}]};
+const order={guest:'Test Guest',email:'guest@example.com',refundPolicyAccepted:'2026-12-31-v3',room:'2',method:'payid',items:[{id:'towel',qty:2}]};
 test('PayID rounding, input validation and trusted catalogue pricing',()=>{
  assert.equal(totalFor([{cents:1999,qty:1}],'payid'),1699);assert.equal(totalFor([{cents:1999,qty:1}],'stripe'),1999);
  assert.equal(totalFor([{cents:500,qty:2},{cents:1000,qty:1}],'payid'),1100);
@@ -37,7 +39,7 @@ test('catalogue, admin access, PayID order, confirmation and repeat verification
  const result=await (await call('checkout',order)).json();assert.equal(result.status,'awaiting_payment');assert.equal(result.total,1400);
  await Promise.all(jobs.splice(0));assert.equal(calls.length,1);
  const {orders}=await (await call('admin/orders')).json();assert.equal(orders[0].email,'');
- assert.equal((await env.LONGSTAY_DB.prepare('SELECT version FROM shop_order_policy WHERE order_id=?').bind(orders[0].id).first()).version,'2026-12-27-v2');
+ assert.equal((await env.LONGSTAY_DB.prepare('SELECT version FROM shop_order_policy WHERE order_id=?').bind(orders[0].id).first()).version,'2026-12-31-v3');
  await call('admin/verify',{id:orders[0].id});await Promise.all(jobs.splice(0));assert.equal(calls.length,2);
  await call('admin/verify',{id:orders[0].id});await Promise.all(jobs.splice(0));assert.equal(calls.length,2);
  assert.equal((await (await call('status?order='+orders[0].id)).json()).status,'paid');
@@ -81,5 +83,23 @@ test('date-free checkout ignores legacy dates and leaves historical dates intact
  const result=await call('checkout',{...order,date:'2099-02-15'});assert.equal(result.status,200);await Promise.all(jobs);const {orders}=await (await call('admin/orders')).json();assert.equal(orders[0].requested_date,'');
  assert.equal((await env.LONGSTAY_DB.prepare('SELECT day FROM shop_blackouts').first()).day,'2099-02-15');
  await env.LONGSTAY_DB.prepare('UPDATE shop_orders SET requested_date=? WHERE id=?').bind('2099-02-15',orders[0].id).run();assert.equal((await (await call('admin/orders')).json()).orders[0].requested_date,'2099-02-15');
+ }finally{globalThis.fetch=old}
+});
+
+test('paid receipts include accepted refund policy; pending orders cannot email or download',async()=>{
+ const env={LONGSTAY_DB:d1(),RESEND_API_KEY:'test'},jobs=[],calls=[],old=globalThis.fetch;
+ globalThis.fetch=async(url,opts)=>{calls.push(JSON.parse(opts.body));return Response.json({id:'mock'})};
+ const call=(path,body)=>guestShop(req(path,body),env,{waitUntil:p=>jobs.push(p)},async()=>true);
+ try{
+ const x=await (await call('checkout',order)).json();assert.match(x.id,/^[0-9a-f-]{36}$/);await Promise.all(jobs.splice(0));
+ const pdfPath='receipt/pdf?order='+x.id, emailBody={order:x.id,email:'test@example.com'};
+ assert.equal((await call(pdfPath)).status,409);assert.equal((await call('receipt/email',emailBody)).status,409);
+ assert.equal((await call('admin/verify',{id:x.id})).status,200);await Promise.all(jobs.splice(0));
+ const status=await (await call('status?order='+x.id)).json();assert.equal(status.status,'paid');assert.equal(status.method,'payid');
+ const pdf=await call(pdfPath);assert.equal(pdf.status,200);assert.equal(pdf.headers.get('Content-Type'),'application/pdf');assert.match(pdf.headers.get('Content-Disposition'),/attachment/);
+ const bytes=await pdf.arrayBuffer();const document=await PDFDocument.load(bytes);assert.ok(document.getPageCount()>=1);
+ const r=await call('receipt/email',emailBody);assert.equal(r.status,200);assert.deepEqual(await r.json(),{sent:true,queued:false});assert.deepEqual(calls.at(-1).to,['test@example.com']);assert.match(calls.at(-1).text,/REFUND POLICY/);assert.match(calls.at(-1).text,/minimum 10% admin fee/);assert.match(calls.at(-1).text,/Australian Consumer Law/);assert.match(calls.at(-1).text,/Amount paid: AUD 14.00/);
+ const count=calls.length;await call('receipt/email',emailBody);assert.equal(calls.length,count);assert.equal((await call('receipt/email',{...emailBody,email:'bad'})).status,400);assert.equal((await call('receipt/email',{...emailBody,email:'other@example.com'})).status,200);assert.equal((await call('receipt/email',{...emailBody,email:'third@example.com'})).status,200);assert.equal((await call('receipt/email',{...emailBody,email:'fourth@example.com'})).status,429);
+ const legacy=await (await call('checkout',{...order,refundPolicyAccepted:'2026-12-27-v2'})).json();await Promise.all(jobs.splice(0));await call('admin/verify',{id:legacy.id});await Promise.all(jobs.splice(0));await call('receipt/email',{order:legacy.id,email:'legacy@example.com'});assert.match(calls.at(-1).text,/minimum 10% administration fee/);
  }finally{globalThis.fetch=old}
 });
