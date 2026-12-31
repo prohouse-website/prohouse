@@ -4,11 +4,11 @@ const money=c=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const button=(text,click,cls,aria)=>{const n=el('button',text,cls);n.type='button';n.onclick=click;if(aria)n.setAttribute('aria-label',aria);return n};
 async function api(path,body){const r=await fetch('/api/shop/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.error||'Unable to complete request.');return data}
-function draw(){const target=$('catalogue');target.replaceChildren();for(const s of services){const c=el('article',undefined,'service-card'),bottom=el('div',undefined,'service-bottom'),qty=bag.get(s.id)||0,controls=el('div',undefined,'quantity');
- c.append(el('span',s.category,'category'),el('h3',s.name),el('p',s.description));const pricing=el('div',undefined,'unit-price');pricing.append(el('strong',money(s.cents),'price'),el('small','per '+(['towel','amenities'].includes(s.id)?'set':'service')));bottom.append(pricing);
+function draw(){const target=$('catalogue');target.replaceChildren();const groups=new Map();for(const s of services){const category=s.category||'Other services';if(!groups.has(category)){const section=el('section',undefined,'shop-category'),heading=el('h3',category,'shop-category-title'),grid=el('div',undefined,'service-grid');section.append(heading,grid);target.append(section);groups.set(category,grid)}const grid=groups.get(category);const c=el('article',undefined,'service-card'),bottom=el('div',undefined,'service-bottom'),qty=bag.get(s.id)||0,controls=el('div',undefined,'quantity');
+ c.append(el('h4',s.name),el('p',s.description));const pricing=el('div',undefined,'unit-price');pricing.append(el('strong',money(s.cents),'price'),el('small','per '+(['towel','amenities'].includes(s.id)?'set':'service')));bottom.append(pricing);
  if(qty){controls.append(button('−',()=>change(s.id,-1),'', 'Remove one '+s.name),el('strong',String(qty)),button('+',()=>change(s.id,1),'', 'Add one '+s.name));controls.lastChild.disabled=qty>=10}
  else controls.append(button('Add +',()=>change(s.id,1),'add','Add '+s.name));
- bottom.append(controls);c.append(bottom);target.append(c);
+ bottom.append(controls);c.append(bottom);grid.append(c);
  }if(!services.length)target.append(el('p','No services are available right now.'));
  const cart=$('cart');cart.replaceChildren();let subtotal=0,payidDiscount=0;
  for(const s of services){const qty=bag.get(s.id)||0;if(!qty)continue;subtotal+=s.cents*qty;payidDiscount+=Math.min(300,Math.max(0,s.cents-1))*qty;const row=el('div',undefined,'cart-item');row.append(el('span',qty+' × '+s.name),el('strong',money(s.cents*qty)));cart.append(row)}
