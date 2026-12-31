@@ -1,4 +1,3 @@
-import {requestDateError,validDate,sydneyToday} from '../public/assets/guest-shop-dates.js';
 // Stay extras: isolated tables in the existing D1 binding, owner auth shared with rental.
 const PAYID='hi@prohouse.com.au';
 const REFUND_POLICY_VERSION='2026-12-27-v2';
@@ -33,11 +32,10 @@ async function setup(db){
  ]);
 }
 export function totalFor(subtotal,method){return method==='payid'?subtotal-Math.round(subtotal*.1):subtotal}
-export function validateOrder(body,services,today){
- const guest=clean(body.guest,120),email='',room=clean(body.room,20),date=clean(body.date,10);
+export function validateOrder(body,services){
+ const guest=clean(body.guest,120),email='',room=clean(body.room,20),date='';
  if(!guest||!['1','2','3'].includes(room))throw Error('Enter your name and room.');
  if(body.refundPolicyAccepted!==REFUND_POLICY_VERSION)throw Error('Please read and agree to the refund policy before payment.');
- const dateError=requestDateError(date,today);if(dateError)throw Error(dateError);
  if(!['stripe','payid'].includes(body.method)||!Array.isArray(body.items)||!body.items.length||body.items.length>25)throw Error('Choose a service and payment method.');
  const seen=new Set();
  const items=body.items.map(i=>{
@@ -63,7 +61,7 @@ async function deliver(env,orderId){
   if(!o)continue;
   const paid=m.stage==='paid',owner=m.id.endsWith('-0');
   const lines=JSON.parse(o.items).map(i=>i.qty+' × '+i.name+' — '+cash(i.qty*i.cents));
-  const text=[paid?'Payment confirmed. Your service request has been received. Your requested date is subject to availability and has not been confirmed.':'Order received. Payment is awaiting verification. The requested date is subject to availability and has not been confirmed.', 'Order: '+o.ref,'Guest: '+o.guest,...(o.email?['Email: '+o.email]:[]),'Room: '+o.room,'Requested date: '+o.requested_date,...lines,'Subtotal: '+cash(o.subtotal),...(o.method==='payid'?['PayID discount: -'+cash(o.subtotal-o.total)]:[]),'Total: '+cash(o.total),...(paid?['Amount paid: '+cash(o.total),'Balance due: AUD 0.00']:[]), 'Payment: '+(o.method==='payid'?'PayID (10% discount)':'Card'),...(!paid?['PayID: '+PAYID,'Use '+o.ref+' as your transfer reference. The service is not confirmed until the PayID payment has been received and cleared in our bank account.']:[]),...(owner?['Manage orders: https://www.prohouse.com.au/operations/shop/']:[]),'ProHouse Australia'].join('\n');
+  const text=[paid?'Payment confirmed. Your service request has been received. Service timing is subject to availability.':'Order received. Payment is awaiting verification. Service timing is subject to availability.', 'Order: '+o.ref,'Guest: '+o.guest,...(o.email?['Email: '+o.email]:[]),'Room: '+o.room,...(o.requested_date?['Requested date: '+o.requested_date]:[]),...lines,'Subtotal: '+cash(o.subtotal),...(o.method==='payid'?['PayID discount: -'+cash(o.subtotal-o.total)]:[]),'Total: '+cash(o.total),...(paid?['Amount paid: '+cash(o.total),'Balance due: AUD 0.00']:[]), 'Payment: '+(o.method==='payid'?'PayID (10% discount)':'Card'),...(!paid?['PayID: '+PAYID,'Use '+o.ref+' as your transfer reference. The service is not confirmed until the PayID payment has been received and cleared in our bank account.']:[]),...(owner?['Manage orders: https://www.prohouse.com.au/operations/shop/']:[]),'ProHouse Australia'].join('\n');
   try{
    const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'guest-shop-'+m.id},body:JSON.stringify({from:'ProHouse Australia <no-reply@prohouse.com.au>',to:[m.recipient],reply_to:PAYID,subject:(paid?(owner?'Payment confirmed':'Invoice – payment confirmed'):'PayID order pending')+' | '+o.ref,text}),signal:AbortSignal.timeout(8000)});
    if(r.ok)await db.prepare('UPDATE shop_mail SET sent_at=? WHERE id=?').bind(now(),m.id).run();
@@ -102,21 +100,18 @@ export async function guestShop(req,env,ctx,authorise){
   await setup(db);
   if(path==='catalogue'&&method==='GET'){
    const {results}=await db.prepare('SELECT id,name,description,cents,category,active FROM shop_services WHERE active=1 ORDER BY category,name').all();
-   const {results:blocks}=await db.prepare('SELECT day FROM shop_blackouts WHERE day>=? ORDER BY day').bind(sydneyToday()).all();
-   return json({services:results,stripe:enabledStripe(env,url.origin),payid:!!env.RESEND_API_KEY,blockedDates:blocks.map(b=>b.day)});
+   return json({services:results,stripe:enabledStripe(env,url.origin),payid:!!env.RESEND_API_KEY});
   }
   if(path==='checkout'&&method==='POST'){
    if(!env.RESEND_API_KEY)return err('Ordering is temporarily unavailable.',503);
    if(env.LONGSTAY_FORM_LIMIT&&!(await env.LONGSTAY_FORM_LIMIT.limit({key:'shop:'+ (req.headers.get('CF-Connecting-IP')||'unknown')})).success)return err('Too many attempts. Try again shortly.',429);
    const b=await requestBody(req);
-   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
    const {results}=await db.prepare('SELECT * FROM shop_services WHERE active=1').all();
-   let data;try{data=validateOrder(b,results,today)}catch(e){return err(e.message)}
+   let data;try{data=validateOrder(b,results)}catch(e){return err(e.message)}
    if(data.method==='stripe'&&!enabledStripe(env,url.origin))return err('Card payments are not available yet.',503);
    const id=crypto.randomUUID(),ref='PH-'+id.slice(0,8).toUpperCase();
    const status=data.method==='payid'?'awaiting_payment':'stripe_pending';
-   const inserted=await db.batch([db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM shop_blackouts WHERE day=?)').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now(),data.date),db.prepare('INSERT INTO shop_order_policy (order_id,version,accepted_at) SELECT id,?,? FROM shop_orders WHERE id=?').bind(REFUND_POLICY_VERSION,now(),id)]);
-   if(!inserted[0].meta.changes)return err('This requested date is unavailable. Choose another date.');
+   await db.batch([db.prepare('INSERT INTO shop_orders (id,ref,guest,email,room,requested_date,booking,notes,items,subtotal,total,method,status,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,ref,data.guest,data.email,data.room,data.date,data.booking,data.notes,JSON.stringify(data.items),data.subtotal,data.total,data.method,status,now()),db.prepare('INSERT INTO shop_order_policy (order_id,version,accepted_at) SELECT id,?,? FROM shop_orders WHERE id=?').bind(REFUND_POLICY_VERSION,now(),id)]);
    if(data.method==='payid'){
     const o={...data,id,ref};await enqueue(db,o,'pending');
     ctx?.waitUntil?.(deliver(env,id));
@@ -144,13 +139,6 @@ export async function guestShop(req,env,ctx,authorise){
    const id=url.searchParams.get('order');if(!/^[0-9a-f-]{36}$/.test(id||''))return err('Invalid order.',400);
    const o=await db.prepare('SELECT ref,status,total FROM shop_orders WHERE id=?').bind(id).first();
    return o?json(o):err('Order not found.',404);
-  }
-  if(path==='admin/blackouts'&&method==='GET'){const {results}=await db.prepare('SELECT day FROM shop_blackouts WHERE day>=? ORDER BY day').bind(sydneyToday()).all();return json({blockedDates:results.map(r=>r.day)})}
-  if(path==='admin/blackouts'&&method==='POST'){
-   const b=await requestBody(req);
-   if(b.action==='unblock'){if(!validDate(b.date))return err('Choose a valid date.');await db.prepare('DELETE FROM shop_blackouts WHERE day=?').bind(b.date).run();return json({ok:true})}
-   if(b.action!=='block'||!validDate(b.start)||!validDate(b.end)||b.start<sydneyToday()||b.end<b.start||(Date.parse(b.end)-Date.parse(b.start))/86400000>365)return err('Choose a valid date or date range of up to 366 days.');
-   await db.prepare("WITH RECURSIVE days(day) AS (SELECT ? UNION ALL SELECT date(day,'+1 day') FROM days WHERE day < ?) INSERT OR IGNORE INTO shop_blackouts (day,created) SELECT day,? FROM days").bind(b.start,b.end,now()).run();return json({ok:true});
   }
   if(path==='admin/catalogue'&&method==='GET')return json({services:(await db.prepare('SELECT * FROM shop_services ORDER BY active DESC,category,name').all()).results});
   if(path==='admin/services'&&method==='POST'){
